@@ -522,3 +522,9 @@ pattern_31_rod, pattern_33: odd frame index = unlabeled pool, even = TEST, roots
 - CORRECTION (same day): the rotation numbers above and in D11/D12 were computed at `best_depth.pt`; the paper reports pose at `best_pose.pt`. At the pose checkpoint AlignTac's rotation gain is large and clean (testA 5.65 -> 3.12 deg, std 0.03; session 2 18.95 -> 13.40 deg), the yaw-edge part of the session-2 bias is small (+3.8 deg) and AlignTac nearly removes it (+0.9), and AlignTac also reduces the session part (+12.3 -> +7.6 deg). The statements "rotation gains inside the seed spread" and "AlignTac does nothing to the session part" were wrong. Told the user.
 - Zero-shot cross-session, old- vs corrected-label students on the same 854 paper frames with the corrected GT (D13): corrected labels far better on dense metrics (AlignTac IoU 0.700 -> 0.876, contact MAE 0.263 -> 0.123, normal 25.2 -> 11.9 deg); rotation about the same (raw 10.9 -> 11.9 deg, calibrated 6.0 -> 6.1).
 - Label-free cross-session adaptation (paper's "+ session 2", K=25) re-run on the corrected labels started on the user's go-ahead, paper's press split (D14). K=100 block not started.
+
+## 2026-11-15 SESSION-2 ADAPTATION (K=25) ON CORRECTED LABELS DONE
+- 6 students `rss2_kin_k25_{rf,st}_s2{,_seed1,_seed2}` + zero-shot rows evaluated on the paper's test presses (`s2half` 464, `s2test` 904); results `ablation/pilot_robosoft/rss2_kin_s2adapt_results.json`, tables RSS_ROUND2_RESULTS.md D14.
+- s2half, AlignTac zero-shot -> + session 2: rot 10.97° -> 7.51° (paper 10.4 -> 7.9), trans 0.076 -> 0.055, IoU 0.877 -> 0.850 (cost). Labeled only 15.3°. Self-training + session 2 does not adapt (18.4°). Session-1 testA unchanged.
+- Gain sits in the per-object constant offset (Rot calib flat) = the session bias of D12.
+- K=10 chain started automatically 2026-11-15 02:43 on GPU 2 (renderer stage). K=100: waiting for the user's decision.

@@ -699,6 +699,7 @@ real re-placement.** Settling this needs an independent reference (open question
 14. **Cross-session.** The session-2 rotation gap is a yaw-coverage part plus a larger real session shift (D12, corrected with
     `best_pose.pt`). Report with a yaw-matched session-1 control and Rot calib. The session-2 adaptation re-run (K = 25) was started on
     the user's go-ahead (D14), with the paper's press split. K = 100 block: user (2026-11-14) wants the K = 25 result first, then decides.
+    **Update 2026-11-15:** K = 25 adaptation done (D14): rotation 10.97° -> 7.51°, translation −28 %, IoU −0.027. K = 100: user decides.
 15. **Paper claim after the label fix.** With correct GT, AlignTac's dense gain over Labeled only is gone (zero-shot 854 frames IoU
     0.874 vs 0.876); its pose gain stays (rot 16.8° → 11.9° zero-shot, 5.65° → 3.12° in-session, trans −30 %). Controls point to the
     aligner's corrected poses as the cause (`rf0` 5.69°, `st` 7.69°). Reframe around few-label pose and cross-session pose? K = 10
@@ -882,7 +883,7 @@ Rotation is about the same: raw 1–2° worse, calibrated identical (≈ 6° / 7
 offset (possibly related: the old label convention carried a dθ of about +2.8° on every object, D9; not tested). AlignTac beats Labeled only on rotation with both
 label sets (corrected: 11.9° vs 16.8° on the 854 frames).
 
-## D14. Label-free cross-session adaptation re-run on the corrected labels (started 2026-11-14 20:51, in progress)
+## D14. Label-free cross-session adaptation re-run on the corrected labels (started 2026-11-14 20:51, done 2026-11-15)
 
 Paper Table "second session" (rows "+ session 2"), K = 25. Same procedure and arguments as the paper's chain
 (`rss2_build_roots.sh`, `real_pseudo_s2_k25_{ng,al}`, `real_merge_k25_{rf,semipm}_s2`), with the corrected-label teacher
@@ -901,6 +902,42 @@ Chain `ablation/pilot_robosoft/rss2_kin_s2adapt.sh` (log `outputs/rss_logs/rss2_
   `s2test` / `s2half` (`rss2_kin_s2adapt_results.json`). The zero-shot rows (`kin_k25_{realonly,st,rf}`, 3 seeds) are evaluated on
   the same test frames by the chain. `rss2_finisher.sh` updated so `kin_*_s2*` runs are evaluated on the test presses only.
 - Not done: the K = 100 block of the paper table (needs a corrected-label K = 100 chain: renderer, aligner, session-1 pool labels).
+
+**Results** (3 seeds, mean ± std; dense at `best_depth.pt`, pose at `best_pose.pt`; Rot calib is diagnostic only).
+
+Test half, curated (`s2half`, 464 frames = the paper's test half):
+
+| Row | IoU | cMAE | Normal ° | Rot ° | Rot calib ° | Trans |
+|---|---|---|---|---|---|---|
+| Labeled only | 0.878 ± 0.001 | 0.124 ± 0.001 | 11.86 | 15.34 ± 0.81 | 5.04 | 0.087 |
+| Self-training | 0.760 ± 0.003 | 0.127 ± 0.003 | 11.67 | 18.91 ± 0.63 | 4.97 | 0.092 |
+| + session 2 | 0.723 ± 0.012 | 0.130 ± 0.004 | 11.70 | 18.39 ± 0.77 | 4.68 | 0.093 |
+| AlignTac | 0.877 ± 0.003 | 0.124 ± 0.007 | 11.98 | 10.97 ± 0.21 | 5.39 | 0.076 |
+| + session 2 | 0.850 ± 0.009 | 0.126 ± 0.004 | 12.40 | **7.51 ± 0.20** | 5.45 | **0.055** |
+
+Test presses, all usable frames (`s2test`, 904 frames):
+
+| Row | IoU | cMAE | Normal ° | Rot ° | Rot calib ° | Trans |
+|---|---|---|---|---|---|---|
+| Labeled only | 0.851 ± 0.000 | 0.141 ± 0.001 | 13.00 | 18.21 ± 0.57 | 6.76 | 0.094 |
+| Self-training | 0.747 ± 0.003 | 0.145 ± 0.004 | 12.69 | 21.76 ± 1.07 | 6.70 | 0.106 |
+| + session 2 | 0.717 ± 0.011 | 0.148 ± 0.004 | 12.69 | 20.93 ± 0.42 | 5.87 | 0.108 |
+| AlignTac | 0.857 ± 0.002 | 0.137 ± 0.006 | 12.80 | 12.83 ± 0.22 | 6.09 | 0.083 |
+| + session 2 | 0.830 ± 0.007 | 0.139 ± 0.005 | 13.31 | **10.06 ± 0.21** | 7.43 | **0.060** |
+
+Session-1 testA side effect of adding the session-2 pool: none (AlignTac 0.913 / 3.12° / 0.039 -> 0.911 / 3.12° / 0.039;
+Self-training 0.767 / 7.69° -> 0.771 / 7.66°).
+
+Reading:
+- The paper's adaptation claim holds on the corrected labels and is a bit stronger: rotation 10.97° -> 7.51° (paper 10.4° -> 7.9°),
+  translation −28 % (0.076 -> 0.055). Seed std ≤ 0.2°, so the gain is far outside noise. Labeled only -> AlignTac -> + session 2:
+  15.3° -> 11.0° -> 7.5°.
+- The gain is in the per-object constant offset (raw rotation drops, Rot calib does not), i.e. the session bias of D12 — the part the
+  zero-shot model could not remove.
+- Cost: dense metrics drop (IoU 0.877 -> 0.850, normal +0.4°; the paper's old drop was 0.661 -> 0.650). The session-2 pool mesh labels
+  have IoU 0.740 against the corrected GT, below the model's own 0.877, so they pull the dense heads down. Not tested: using the
+  session-2 pool for the pose loss only (dense loss masked on those frames).
+- Self-training does not adapt (rotation 18.9° -> 18.4°, IoU drops further).
 
 ## D15. K = 10 on the corrected labels (queued 2026-11-14 21:33; user: run when the GPUs are free)
 
