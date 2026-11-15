@@ -699,7 +699,7 @@ real re-placement.** Settling this needs an independent reference (open question
 14. **Cross-session.** The session-2 rotation gap is a yaw-coverage part plus a larger real session shift (D12, corrected with
     `best_pose.pt`). Report with a yaw-matched session-1 control and Rot calib. The session-2 adaptation re-run (K = 25) was started on
     the user's go-ahead (D14), with the paper's press split. K = 100 block: user (2026-11-14) wants the K = 25 result first, then decides.
-    **Update 2026-11-15:** K = 25 adaptation done (D14): rotation 10.97° -> 7.51°, translation −28 %, IoU −0.027. K = 100: user decides.
+    **Update 2026-11-15:** K = 25 adaptation done (D14): rotation 10.97° -> 7.51°, translation −28 %, IoU −0.027. K = 100: user (2026-11-15) said run it; queued, D16. Pose-only session-2 adaptation (to keep the IoU) queued too, D16.
 15. **Paper claim after the label fix.** With correct GT, AlignTac's dense gain over Labeled only is gone (zero-shot 854 frames IoU
     0.874 vs 0.876); its pose gain stays (rot 16.8° → 11.9° zero-shot, 5.65° → 3.12° in-session, trans −30 %). Controls point to the
     aligner's corrected poses as the cause (`rf0` 5.69°, `st` 7.69°). Reframe around few-label pose and cross-session pose? K = 10
@@ -947,3 +947,28 @@ renderer `rss2_tactile_gan_kin_k10` (`--per-object 10 --min-steps 30000`, the K 
 not recorded), aligner `rss2_aligner_kin_k10` (8,000 steps, real only, as the old `aligner_k10_realonly` log shows), teacher
 `rss2_kin_k10_realonly` (trained 2026-11-13), labels `real_pseudo_kin_k10_{ng,al}`, students `kin_k10_realonly_seed{1,2}`,
 `kin_k10_{st,rf}{,_seed1,_seed2}` (eval mode `kin`: testA + session 2).
+
+## D16. K = 100 adaptation block and pose-only session-2 adaptation (queued 2026-11-15 06:45; user: run both when the GPUs are free)
+
+**K = 100 (paper Table "second session", K = 100 block).**
+- `rss2_kin_chain_k.sh 100` (log `outputs/rss_logs/rss2_kin_chain_k100.log`): renderer `rss2_tactile_gan_kin_k100`, aligner
+  `rss2_aligner_kin_k100`, teacher `rss2_kin_k100_realonly` (exists), labels `real_pseudo_kin_k100_{ng,al}`, students
+  `kin_k100_realonly_seed{1,2}`, `kin_k100_{st,rf}{,_seed1,_seed2}`. Same recipe as K = 10 / 25.
+  The chain script now also waits until one GPU has ≥ 16 GB free before it starts (`MINFREE`), because the GPUs are shared.
+- `rss2_kin_s2adapt_k.sh 100` (new; same steps as `rss2_kin_s2adapt.sh`, log `rss2_kin_s2adapt_k100.log`): waits for the K = 100
+  chain's labels, then labels the session-2 pool (`real_pseudo_kin_s2_k100_{ng,al}`), builds `real_merge_kin_k100_{rf,st}_s2`, queues
+  `kin_k100_{rf,st}_s2{,_seed1,_seed2}` (eval `kins2`). Once the K = 100 zero-shot students have finished, it evaluates them on the same
+  test presses. Results go to `rss2_kin_s2adapt_results.json`.
+
+**Pose-only session-2 adaptation (`kin_k25_rfpo_s2`, 3 seeds).** Question from D14: the session-2 pool mesh labels (IoU 0.740)
+cost about 0.027 IoU. Same as `kin_k25_rf_s2` (same merged root, same 798 session-2 pool frames), except that the session-2 pool
+frames get no depth / normal loss. They train the pose head only.
+- Code: data key `real.pose_only_src` (substring of the unit's resolved path; here `/real_pseudo_kin_s2_`). Matching frames get
+  `dense_valid = 0`, and `MultiTaskLoss` masks them out of depth / normal (and the mask BCE). The dense uncertainty term is gated
+  the same way the pose term already was (`has_dense`).
+- If no frame is pose-only, the old code path runs unchanged. Tested: identical loss when every frame is valid; the masked loss
+  equals the loss on the valid subset; the flag marks exactly the 798 session-2 pool frames of the merged root.
+- Config `data_kin_k25_rfpo_s2.yaml` (= `data_kin_k25_rf_s2.yaml` + `pose_only_src`); eval mode `kins2`.
+  Started 06:45 on GPUs 0–2.
+- Note: `vistacfusion/data/dataset.py` is git-ignored in this repo (the `.gitignore` rule `data`), so the dataset half of
+  this change is not under version control (nor is the rest of the file).

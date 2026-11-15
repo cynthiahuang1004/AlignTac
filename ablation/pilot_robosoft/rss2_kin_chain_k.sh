@@ -18,6 +18,8 @@ queue() { for r in "$@"; do grep -q "^rss2_$r	" $J 2>/dev/null || printf 'rss2_%
 step "waiting for the GPUs (earlier jobs: $WAIT_FOR)"
 while :; do ok=1; for f in $WAIT_FOR; do [ -f $f ] || ok=0; done; [ $ok = 1 ] && break; sleep 600; done
 [ -f runs/rss2_$T/.train_done ] || fail "teacher rss2_$T missing"
+MINFREE=${MINFREE:-16000}   # MiB; the GPUs are shared with other users, start the renderer only where it fits
+while [ $(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | sort -nr | head -1) -lt $MINFREE ]; do sleep 600; done
 export CUDA_VISIBLE_DEVICES=$(nvidia-smi --query-gpu=index,memory.free --format=csv,noheader,nounits | sort -t, -k2 -nr | head -1 | cut -d, -f1)
 step "start on GPU $CUDA_VISIBLE_DEVICES"
 queue ${T}_seed1 ${T}_seed2

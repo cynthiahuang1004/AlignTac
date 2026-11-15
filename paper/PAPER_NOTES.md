@@ -528,3 +528,4 @@ pattern_31_rod, pattern_33: odd frame index = unlabeled pool, even = TEST, roots
 - s2half, AlignTac zero-shot -> + session 2: rot 10.97° -> 7.51° (paper 10.4 -> 7.9), trans 0.076 -> 0.055, IoU 0.877 -> 0.850 (cost). Labeled only 15.3°. Self-training + session 2 does not adapt (18.4°). Session-1 testA unchanged.
 - Gain sits in the per-object constant offset (Rot calib flat) = the session bias of D12.
 - K=10 chain started automatically 2026-11-15 02:43 on GPU 2 (renderer stage). K=100: waiting for the user's decision.
+- 06:45 user: run K=100 and the pose-only variant when the GPUs are free. Queued `kin_k25_rfpo_s2` x3 (session-2 pool frames: pose loss only; new data key `real.pose_only_src`), K=100 chain + K=100 adaptation chain (`rss2_kin_s2adapt_k.sh 100`). See RSS_ROUND2_RESULTS.md D16.

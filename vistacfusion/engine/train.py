@@ -189,7 +189,7 @@ def train_one_epoch(model, loader, optimizer, scheduler, scaler, criterion,
                         domain_ids=domain_ids)
             gt = {"depth": batch["depth"], "normal": batch["normal"],
                   "pose": batch["pose"], "mask": batch.get("mask"), "object": batch.get("object"),
-                  "pose_valid": batch.get("pose_valid")}
+                  "pose_valid": batch.get("pose_valid"), "dense_valid": batch.get("dense_valid")}
             if mt is None:
                 loss, comps = criterion(out, gt, supervise_dense=has_dense)
             else:

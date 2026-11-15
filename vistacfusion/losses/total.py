@@ -53,15 +53,32 @@ class MultiTaskLoss(nn.Module):
         """pred: model output dict. gt: dict with depth/normal/pose/mask."""
         comps = {}
 
+        # pose-only frames (dense_valid = 0): masked out of the dense losses. Without any such frame in the
+        # batch the old (unmasked) path runs unchanged.
+        dv = gt.get("dense_valid")
+        dmask = None
+        has_dense = 1.0
+        if supervise_dense and dv is not None and bool((dv < 0.5).any()):
+            dmask = dv.to(pred["depth"].dtype).view(-1, 1, 1, 1)
+            has_dense = (dv > 0.5).any().to(pred["depth"].dtype)
         if supervise_dense:
-            l_depth = self.depth_loss(pred["depth"], gt["depth"])
-            l_normal = self.normal_loss(pred["normal"], gt["normal"])
+            if dmask is None:
+                l_depth = self.depth_loss(pred["depth"], gt["depth"])
+                l_normal = self.normal_loss(pred["normal"], gt["normal"])
+            else:
+                l_depth = self.depth_loss(pred["depth"], gt["depth"], dmask.expand_as(gt["depth"]))
+                l_normal = self.normal_loss(pred["normal"], gt["normal"], dmask.expand_as(gt["depth"]))
             comps["depth"] = l_depth.detach()
             comps["normal"] = l_normal.detach()
             l_mask = None
             if self.w_mask > 0 and "mask_logits" in pred and gt.get("mask") is not None:
-                l_mask = nn.functional.binary_cross_entropy_with_logits(
-                    pred["mask_logits"].float(), gt["mask"].float())
+                if dmask is None:
+                    l_mask = nn.functional.binary_cross_entropy_with_logits(
+                        pred["mask_logits"].float(), gt["mask"].float())
+                else:
+                    mm = dmask.float().expand_as(gt["mask"])
+                    l_mask = (nn.functional.binary_cross_entropy_with_logits(
+                        pred["mask_logits"].float(), gt["mask"].float(), reduction="none") * mm).sum() / mm.sum().clamp_min(1)
                 comps["mask"] = l_mask.detach()
 
         pose_valid = gt.get("pose_valid") if self.skip_pseudo_pose else None
@@ -86,9 +103,9 @@ class MultiTaskLoss(nn.Module):
                 pose_total = pose_total + self.w_class * l_class
             if supervise_dense:
                 dense_total = (torch.exp(-self.log_var_dense[0]) * l_depth
-                               + 0.5 * self.log_var_dense[0]
+                               + 0.5 * self.log_var_dense[0] * has_dense
                                + torch.exp(-self.log_var_dense[1]) * l_normal
-                               + 0.5 * self.log_var_dense[1])
+                               + 0.5 * self.log_var_dense[1] * has_dense)
                 if l_mask is not None:
                     dense_total = dense_total + self.w_mask * l_mask
                 total = self.dense_pose_ratio * dense_total + pose_total
