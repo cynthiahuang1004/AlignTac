@@ -994,5 +994,16 @@ frames get no depth / normal loss. They train the pose head only.
   equals the loss on the valid subset; the flag marks exactly the 798 session-2 pool frames of the merged root.
 - Config `data_kin_k25_rfpo_s2.yaml` (= `data_kin_k25_rf_s2.yaml` + `pose_only_src`); eval mode `kins2`.
   Started 06:45 on GPUs 0–2.
+- **Results (done 2026-11-15 11:26; 3 seeds; dense at `best_depth.pt`, pose at `best_pose.pt`):**
+
+| Run | s2half IoU | cMAE | Normal ° | Rot ° | Trans | s2test IoU | Rot ° | testA IoU / Rot ° |
+|---|---|---|---|---|---|---|---|---|
+| AlignTac (zero-shot) | 0.877 ± 0.003 | 0.124 | 11.98 | 10.97 | 0.076 | 0.857 | 12.83 | 0.913 / 3.12 |
+| + session 2 | 0.850 ± 0.009 | 0.126 | 12.40 | 7.51 ± 0.20 | 0.055 | 0.830 | 10.06 | 0.911 / 3.12 |
+| + session 2, pose only | **0.873 ± 0.006** | **0.121** | **11.90** | **7.55 ± 0.14** | **0.054** | **0.855** | **10.11** | 0.915 / 3.13 |
+
+  Pose-only adaptation keeps the whole pose gain (7.55° vs 7.51°, translation the same). It also recovers the dense metrics to the
+  zero-shot level (IoU 0.873 vs 0.877; cMAE and normal slightly better), with no side effect on session 1. It is the better
+  "+ session 2" row. Whether the paper uses it is the user's call.
 - Note: `vistacfusion/data/dataset.py` is git-ignored in this repo (the `.gitignore` rule `data`), so the dataset half of
   this change is not under version control (nor is the rest of the file).
