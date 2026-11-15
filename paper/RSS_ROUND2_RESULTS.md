@@ -1007,3 +1007,24 @@ frames get no depth / normal loss. They train the pose head only.
   "+ session 2" row. Whether the paper uses it is the user's call.
 - Note: `vistacfusion/data/dataset.py` is git-ignored in this repo (the `.gitignore` rule `data`), so the dataset half of
   this change is not under version control (nor is the rest of the file).
+
+## D17. Paper switches to pose-only session-2 adaptation; session-1 pose-only (dense on true labels only) (2026-11-15 18:30)
+
+User (2026-11-15): use the pose-only adaptation in the paper, and try the same idea on session 1.
+
+- **Session 1, `kin_k{10,25,100}_rfpo` (3 seeds each).** Same as `kin_k*_rf` (same root `real_pseudo_kin_k*_al`), except that only
+  the K true labels train depth / normal; every pseudo-labeled frame (pose json `"rc"` = aligned mesh or `"pseudo"` = teacher) trains
+  the pose only. New data key `real.dense_true_only` (per frame; `pose_only_src` stays per unit). Default off.
+  Checked counts: K = 10 has 120 dense frames and 3,547 pose-only; K = 25 has 300 and 3,367; `data_kin_k25_rfpo_s2` is unchanged (798 pose-only).
+  Configs `data_kin_k{10,25}_rfpo.yaml`. K = 100 config written by `rss2_kin_rfpo_k.sh 100` (waited for `data_kin_k100_rf.yaml`).
+  Eval mode `kin` (testA + `s2kin`). K = 10 started 18:33 on GPUs 0–2.
+- **K = 100 session-2 pose-only adaptation**, `kin_k100_rfpo_s2` x 3 (`data_kin_k100_rfpo_s2.yaml` = `rf_s2` + `pose_only_src`),
+  queued 18:40, for the paper table's K = 100 block. The K = 100 chain finished at 12:03 (aligned-mesh labels IoU 0.920 / cMAE 0.074 /
+  rot 0.42°, 2,467 frames). The K = 100 `rf_s2` / `st_s2` adaptation students are training.
+- **Paper.** The paper's Table "Second-session results" and all other tables still use the old labels. Pose-only runs exist only on
+  the corrected labels. Plan: once the K = 100 pose-only seeds are in, rebuild the adaptation block of that table (both K) on the
+  corrected labels with the pose-only "+ session 2" rows. Rewrite its caption and the "Label-free cross-session adaptation" paragraph.
+  Flag that the rest of the paper is still on the old labels (open question 11c). No Overleaf push.
+- Saved the paper as of 2026-10-30 (Overleaf commit `bf8b2b4`, 2026-10-28 20:39 UTC; no Overleaf or local paper commits on
+  10-29 / 10-30): `paper/versions/AlignTac_2026-10-30.pdf` (8 pages) and `paper/versions/AlignTac_2026-10-30_long.pdf` (19 pages),
+  compiled from that commit.
