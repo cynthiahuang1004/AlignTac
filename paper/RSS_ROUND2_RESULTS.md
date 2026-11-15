@@ -704,6 +704,7 @@ real re-placement.** Settling this needs an independent reference (open question
     0.874 vs 0.876); its pose gain stays (rot 16.8° → 11.9° zero-shot, 5.65° → 3.12° in-session, trans −30 %). Controls point to the
     aligner's corrected poses as the cause (`rf0` 5.69°, `st` 7.69°). Reframe around few-label pose and cross-session pose? K = 10
     (`kin_k10_realonly` exists) would show whether a dense gain reappears with fewer labels. User raised the question; undecided.
+    **Update 2026-11-15:** K = 10 done (D15): no dense gain (AlignTac dense is worse); pose gain larger (9.8° → 4.4°, −55 %). AlignTac K = 25 rotation = Labeled only K = 100.
 
 ## D11. Re-run on the corrected labels (started 2026-11-13 17:51, in progress)
 
@@ -939,7 +940,7 @@ Reading:
   session-2 pool for the pose loss only (dense loss masked on those frames).
 - Self-training does not adapt (rotation 18.9° -> 18.4°, IoU drops further).
 
-## D15. K = 10 on the corrected labels (queued 2026-11-14 21:33; user: run when the GPUs are free)
+## D15. K = 10 on the corrected labels (queued 2026-11-14 21:33; done 2026-11-15 09:26)
 
 Question 15: does a dense gain reappear with fewer labels? Chain `ablation/pilot_robosoft/rss2_kin_chain_k.sh 10` (log
 `outputs/rss_logs/rss2_kin_chain_k10.log`) waits until the six D14 students have finished, then runs on the GPU with most free memory:
@@ -947,6 +948,29 @@ renderer `rss2_tactile_gan_kin_k10` (`--per-object 10 --min-steps 30000`, the K 
 not recorded), aligner `rss2_aligner_kin_k10` (8,000 steps, real only, as the old `aligner_k10_realonly` log shows), teacher
 `rss2_kin_k10_realonly` (trained 2026-11-13), labels `real_pseudo_kin_k10_{ng,al}`, students `kin_k10_realonly_seed{1,2}`,
 `kin_k10_{st,rf}{,_seed1,_seed2}` (eval mode `kin`: testA + session 2).
+
+**Results (done 2026-11-15 09:26; 3 seeds; dense at `best_depth.pt`, pose at `best_pose.pt`).** Session 2 = `s2kin` (1,813 frames).
+K = 10 aligned-mesh labels on the session-1 pool: IoU 0.841 / cMAE 0.143 / rot 3.05° (teacher 0.610 / 0.135 / 9.88°; 3,547 frames).
+
+| Run | testA IoU | cMAE | Normal ° | Rot ° | Trans | s2 IoU | s2 cMAE | s2 Rot ° | s2 Rot calib ° |
+|---|---|---|---|---|---|---|---|---|---|
+| K=10 Labeled only | 0.895 | 0.110 | 10.43 | 9.81 ± 0.11 | 0.084 | 0.829 | 0.150 | 26.00 | 7.69 |
+| K=10 Self-training | 0.712 | 0.116 | 11.30 | 12.46 | 0.089 | 0.704 | 0.149 | 27.62 | 8.07 |
+| K=10 AlignTac | 0.873 ± 0.006 | 0.119 | 11.76 | **4.38 ± 0.05** | **0.048** | 0.801 | 0.157 | **19.87** | 8.66 |
+| K=25 Labeled only | 0.909 | 0.084 | 8.83 | 5.66 | 0.055 | 0.845 | 0.140 | 18.95 | 7.29 |
+| K=25 AlignTac | 0.913 | 0.085 | 9.31 | 3.12 | 0.039 | 0.853 | 0.135 | 13.40 | 7.12 |
+| K=50 Labeled only (1 seed) | 0.921 | 0.068 | 7.55 | 4.40 | 0.038 | 0.853 | 0.131 | 17.27 | 7.68 |
+| K=100 Labeled only (1 seed) | 0.927 | 0.054 | 6.47 | 3.15 | 0.032 | 0.849 | 0.135 | 15.56 | 8.71 |
+| All labels (oracle) | 0.934 | 0.040 | 5.39 | 2.83 | | | | | |
+
+Reading (answers question 15):
+- No dense gain at K = 10. AlignTac is worse than Labeled only on every dense metric (IoU −0.022, cMAE +0.009, normal +1.3°).
+  The aligned-mesh depth labels (cMAE 0.143) are worse than the K = 10 Labeled-only model's own depth on testA (0.110), so they cannot teach it depth.
+- The pose gain grows as labels get fewer: rotation 9.81° → 4.38° (−55 %), translation −43 %. AlignTac at K = 10 matches Labeled only at K = 50
+  (4.40°). AlignTac at K = 25 (3.12°) matches Labeled only at K = 100 (3.15°), i.e. the same rotation with 4× fewer labels.
+- Session 2 (zero-shot): rotation 26.0° → 19.9°; Rot calib does not improve. The gain is in the per-object offset, as at K = 25.
+- Not tested: a session-1 variant that keeps the dense loss on true labels only and takes the pose from the aligned mesh labels.
+  The new `pose_only_src` flag works per unit, not per frame, so it cannot do this yet.
 
 ## D16. K = 100 adaptation block and pose-only session-2 adaptation (queued 2026-11-15 06:45; user: run both when the GPUs are free)
 

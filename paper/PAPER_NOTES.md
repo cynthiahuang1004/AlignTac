@@ -529,3 +529,4 @@ pattern_31_rod, pattern_33: odd frame index = unlabeled pool, even = TEST, roots
 - Gain sits in the per-object constant offset (Rot calib flat) = the session bias of D12.
 - K=10 chain started automatically 2026-11-15 02:43 on GPU 2 (renderer stage). K=100: waiting for the user's decision.
 - 06:45 user: run K=100 and the pose-only variant when the GPUs are free. Queued `kin_k25_rfpo_s2` x3 (session-2 pool frames: pose loss only; new data key `real.pose_only_src`), K=100 chain + K=100 adaptation chain (`rss2_kin_s2adapt_k.sh 100`). See RSS_ROUND2_RESULTS.md D16.
+- 09:26 K=10 corrected-label students done (D15). No dense gain at K=10 (AlignTac IoU 0.873 vs Labeled only 0.895); pose gain larger: rot 9.81 -> 4.38°, trans 0.084 -> 0.048, s2 rot 26.0 -> 19.9°. AlignTac K=25 rot 3.12° = Labeled only K=100 3.15°. K=100 chain started 09:05 on GPU 3.
