@@ -1069,3 +1069,17 @@ User (2026-11-15): use the pose-only adaptation in the paper, and try the same i
   K = 25 `kin_k25_rfpo` IoU 0.883 / cMAE 0.124 / normal 11.64° / rot 11.17° / trans 0.077 (Labeled only 0.878 / 15.34°,
   rf 0.877 / 10.97°). K = 100 `kin_k100_rfpo` 0.884 / 0.121 / 11.20° / 10.87° (Labeled only 0.880 / 13.69°, rf 0.884 / 10.73°).
   So zero-shot, pose-only ties or slightly beats Labeled only on dense and keeps the rotation gain. Same picture on s2test (904).
+
+## D19. What limits the aligned-mesh depth labels on sensor A (2026-11-16, label-level, no training)
+
+`ablation/pilot_robosoft/diag/rss2_aligned_label_error_split.py K` (every 3rd aligned frame of `real_pseudo_kin_k<K>_al` vs the
+corrected GT; mesh depth re-rendered with `B.VIEW = 0.017502`, which reproduces the stored labels exactly and the GT to 0.012 mm):
+
+| K | rot err | trans err (mm) | press err (mm) | label cMAE / IoU | + GT press | + GT rot and xy |
+|---|---|---|---|---|---|---|
+| 10 | 2.89° | 0.80 | 0.064 | 0.146 / 0.838 | 0.122 / 0.835 | 0.084 / 0.953 |
+| 100 | 0.45° | 0.32 | 0.028 | 0.074 / 0.920 | 0.066 / 0.921 | 0.061 / 0.949 |
+
+The in-plane pose (mostly translation, 0.8 mm at K = 10) is the main limit, the press depth is the smaller one. So the aligned
+labels' depth on sensor A is capped by the aligner's translation accuracy. To make the mesh depth labels useful there, the aligner's
+translation would have to improve. That is a method change, not a quick fix.
