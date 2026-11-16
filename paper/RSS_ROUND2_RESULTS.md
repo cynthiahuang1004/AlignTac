@@ -1115,3 +1115,12 @@ result) wait: `+ learned synth.`, the L1-search student (Table II), Fig. 6.
   New eval mode `loo` (`eval_masked.py` TEST split → `rss2_kinloo_masked.json`; pose from history.json), and a matching finisher rule.
   Dataset check: train 9,237 / val 346 / TEST 1,244 frames.
 - New sim subdirs are written next to the existing ones in `renders_v3`; nothing existing is overwritten.
+
+## D21. K = 100 pose-only session-2 adaptation: all three seeds (2026-11-16 05:40)
+
+`kin_k100_rfpo_s2` s2half IoU 0.711 / 0.804 / 0.813 (mean 0.776) vs `rf_s2` 0.876 ± 0.002 and zero-shot 0.884. cMAE 0.116–0.120 (fine), full-image
+MSE 0.009–0.016 (`rf_s2` 0.009), rotation at best_pose 5.92 / 6.08 / 6.14° (`rf_s2` 5.93°), session-1 testA IoU 0.932–0.933 (normal).
+So the IoU drop is real at K = 100 (false depth outside the contact on session-2 images), while at K = 25 pose-only kept the IoU
+(0.873 vs 0.850). Per recipe, IoU change vs zero-shot: rf_s2 −0.027 (K = 25) / −0.008 (K = 100); rfpo_s2 −0.004 / −0.108.
+`rf_s2` (session-2 pool frames keep their mesh depth labels) is the more robust adaptation recipe; rotation is the same either way.
+Decision on the paper's adaptation rows: together with the sensor-B pose-only result (user).
