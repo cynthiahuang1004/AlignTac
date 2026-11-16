@@ -34,6 +34,7 @@ case $EV in
   kins2)  ev $G/real_filtered_kin_testA testA $P/rss2_kin_testA_results.json; ev $G/real_s2_kin_testhalf s2test $P/rss2_kin_s2adapt_results.json
           ev $G/real_s2_kin_testhalf_c464 s2half $P/rss2_kin_s2adapt_results.json ;;   # session-2 adaptation: test presses only (pool presses are trained on)
   s2all)  ev $G/real_s2_testhalf s2half $P/rss2_cross_session_results.json; ev $G/real_filtered_testA testA $P/rss2_testA_results.json ;;
+  loo)    flock outputs/rss_logs/eval.lock $PY $P/eval_masked.py --prefix $PRE --device cuda:0 --ckpt best_depth.pt --json $P/rss2_kinloo_masked.json $RUN 2>&1 | grep -v Warning | tail -2 ;;   # held-out objects (Table IV); pose from history.json TEST
   sb)     for ck in best_depth.pt best_pose.pt; do tag=sensorB_mesh; [ $ck = best_pose.pt ] && tag=sensorB_mesh_bp   # sensor B (GelSlim 4.0), paper's eval
             flock outputs/rss_logs/eval.lock $PY $P/eval_cross_session.py --device cuda:0 --batch 16 --ckpt $ck --json $P/sensorB_results.json --root $G/real_gelslim40_test_mesh --fixed-crop 1.0 --tag $tag --model $M $RUN:$PRE 2>&1 | grep -v Warning | tail -1
           done ;;

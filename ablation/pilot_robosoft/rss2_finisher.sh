@@ -8,6 +8,8 @@ has() { python3 -c "import json,sys; d=json.load(open('$1')) if __import__('os')
 for d in runs/rss2_* runs/pilot150_A_loo3_*; do
   [ -f $d/final.pt ] || continue; name=$(basename $d); [ -f $d/.train_done ] || touch $d/.train_done
   case $name in pilot150_*) pre=pilot150_; run=${name#pilot150_};; *) pre=rss2_; run=${name#rss2_};; esac
+  case $run in kinloo_*) has $P/rss2_kinloo_masked.json "$pre$run/TEST" || flock outputs/rss_logs/eval.lock $PY $P/eval_masked.py --prefix $pre --device cuda:0 --ckpt best_depth.pt --json $P/rss2_kinloo_masked.json $run 2>&1 | grep -v Warning | tail -1
+    continue;; esac   # held-out objects (Table IV): own test split only
   case $run in S_*) for ck in best_depth.pt best_pose.pt; do t=sensorB_mesh; [ $ck = best_pose.pt ] && t=sensorB_mesh_bp   # sensor B: own test set only
       has $P/sensorB_results.json "$pre$run/$t" && continue; echo "$(date '+%m-%d %H:%M') finisher: eval $name $ck -> sensorB_results.json/$t"
       flock outputs/rss_logs/eval.lock $PY $P/eval_cross_session.py --device cuda:0 --batch 16 --ckpt $ck --json $P/sensorB_results.json --root $G/real_gelslim40_test_mesh --fixed-crop 1.0 --tag $t --model $M $run:$pre 2>&1 | grep -v Warning | tail -1

@@ -1083,3 +1083,35 @@ corrected GT; mesh depth re-rendered with `B.VIEW = 0.017502`, which reproduces 
 The in-plane pose (mostly translation, 0.8 mm at K = 10) is the main limit, the press depth is the smaller one. So the aligned
 labels' depth on sensor A is capped by the aligner's translation accuracy. To make the mesh depth labels useful there, the aligner's
 translation would have to improve. That is a method change, not a quick fix.
+
+## D20. Paper items re-run on the corrected labels: evaluation-only (A) and method-independent baselines (B, D) (started 2026-11-16 04:30)
+
+User (2026-11-16): do A now; queue B, C, D. Items that depend on the AlignTac recipe (rf vs pose-only, pending the sensor-B pose-only
+result) wait: `+ learned synth.`, the L1-search student (Table II), Fig. 6.
+
+- **A, `rss2_kin_evalA.sh`** (log `rss2_kin_evalA.log`), K = 25 unless noted:
+  1. L1-search labels `real_pseudo_kin_k25_rcp` (render-and-compare search without the aligner, keep 1/2, `--pose-all`,
+     as the paper's `real_pseudo_k25_rcp`).
+  2. Label pose errors of the Table II roots (`tp0`, `rcp`, `al`; teacher pose from `rc_fits.json`) → `rss2_kin_label_pose_errors.json`.
+  3. Aligner convergence and basin (Fig. 7) on the 530 test frames → `rss2_kin_aligner_convergence.json`.
+  4. Test-time refinement (Fig. 8), K = 10 / 25 / 100, Labeled only / rf / rfpo → `rss2_kin_pose_refine_results.json`
+     (testA + `real_s2_kin_curated854`).
+  5. Optimization baselines + basin sweep (session 1, `rss2_kin_fit_baselines_k25.json`) and on the session-2 pool
+     (`rss2_kin_fit_baselines_s2_k25.json`).
+  Scripts got path options with the old values as defaults: `aligner_convergence.py --prefix`, `eval_pose_refine.py --aligner-fmt
+  --s2-root`, `label_pose_errors.py --roots --out`. Both corrected GT roots use the full gel view (`B.VIEW = 0.017502`): the
+  re-render error is 0.01–0.02 mm, against 0.07–0.17 mm at the 0.816 crop.
+- **B, `rss2_kin_baselines.sh`** (log `rss2_kin_baselines.log`): Table I / Fig. 4 rows, K = 10 / 25 / 50 / 100, 3 seeds, eval `kin`.
+  Configs = `data_T_k<K>_<v>.yaml` with the real root set to `real_filtered_kin` (no other change):
+  - `kin_k<K>_blender`: PBR.
+  - `kin_k<K>_gank`: learned renderer (K). Sim images `samples_gkin_k<K>` come from the chain's K-shot renderer
+    `rss2_tactile_gan_kin_k<K>`, trained with `--min-steps 30000`; the paper's K renderers trained about 70 epochs.
+    None of its K-shot pairs is a testA frame (checked: 0 of 120 / 300 / 600 / 1,200).
+  - `kin_k<K>_ganfull`: learned renderer (full). Renderer `rss2_tactile_gan_kinT` on every training pair, `--exclude-frames testA`,
+    as `tactile_ganT`; sim images `samples_gkinT`.
+- **D, `rss2_kin_loo.sh`** (log `rss2_kin_loo.log`): Table IV, held-out objects pattern_04_3_lines_angle_2 / pattern_31_rod /
+  pattern_33. Students `kinloo_{realonly,blender,ganloo,ganloo_9obj,bgcondloo,ganfull}` x 3 seeds = `data_A_<v>.yaml` with the
+  real root set to `real_filtered_kin`. Renderers `rss2_tactile_gan_kin{loo,bcloo,all}` → `samples_{gkin_loo,bckin_loo,gkin_all}`.
+  New eval mode `loo` (`eval_masked.py` TEST split → `rss2_kinloo_masked.json`; pose from history.json), and a matching finisher rule.
+  Dataset check: train 9,237 / val 346 / TEST 1,244 frames.
+- New sim subdirs are written next to the existing ones in `renders_v3`; nothing existing is overwritten.

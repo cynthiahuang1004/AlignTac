@@ -4,6 +4,11 @@ import json, math, os.path as osp
 import numpy as np
 G = "/media/hdd/ihsuan/gs_blender"
 ROOTS = {"tp": "real_pseudo_k25_tp", "ro_tp0": "real_pseudo_k25_ro_tp0", "rcp": "real_pseudo_k25_rcp", "ro_al": "real_pseudo_k25_ro_al", "al": "real_pseudo_k25_al", "rc100": "real_pseudo_k25_rc100"}
+import argparse
+ap = argparse.ArgumentParser(); ap.add_argument("--roots", default=None, help="tag=root,... (default: the paper's K=25 roots)")
+ap.add_argument("--out", default="ablation/pilot_robosoft/label_pose_errors.json"); args = ap.parse_args()
+if args.roots:
+    ROOTS = dict(kv.split("=", 1) for kv in args.roots.split(","))
 out = {}
 for tag, root in ROOTS.items():
     fits = json.load(open(f"{G}/{root}/rc_fits.json")); rot, tr, trot, ttr = [], [], [], []
@@ -16,4 +21,4 @@ for tag, root in ROOTS.items():
     out[tag] = dict(root=root, n=len(rot), rot=float(np.mean(rot)), trans=float(np.mean(tr)), rot_med=float(np.median(rot)), trans_med=float(np.median(tr)),
                     tp_rot=float(np.mean(trot)) if trot else None, tp_trans=float(np.mean(ttr)) if ttr else None)
     print(f"{tag:7s} n={len(rot)} fitted: rot {out[tag]['rot']:.2f} deg trans {out[tag]['trans']:.2f} mm | teacher pose: rot {out[tag]['tp_rot']} trans {out[tag]['tp_trans']}")
-json.dump(out, open("ablation/pilot_robosoft/label_pose_errors.json", "w"), indent=1)
+json.dump(out, open(args.out, "w"), indent=1)

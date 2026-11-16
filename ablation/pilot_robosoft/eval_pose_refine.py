@@ -86,6 +86,8 @@ def main():
     ap.add_argument("--real-root", default=REAL, help="session-1 root for the first split (default: validation split of REAL)")
     ap.add_argument("--first-name", default="val", help="result-key name of the first split (e.g. testA for the held-out mirror root)")
     ap.add_argument("--json", default=osp.join(ROOT, "ablation/pilot_robosoft/pose_refine_results.json"))
+    ap.add_argument("--aligner-fmt", default="outputs/aligner_k{K}{atag}/aligner.pt", help="aligner path, {K} and {atag} filled per run")
+    ap.add_argument("--s2-root", default=NEW, help="second-session root (corrected labels: real_s2_kin_curated854)")
     args = ap.parse_args()
     os.chdir(ROOT); dev = args.device
     res = json.load(open(args.json)) if osp.exists(args.json) else {}
@@ -98,11 +100,11 @@ def main():
             if args.real_root != REAL:   # mirror root holding only held-out frames: take all of them
                 c1["real"]["val_every"] = 1; c1["real"].pop("exclude_frames", None)
             val = SimVisuoTactileDataset(c1, cfg.image_size, augment=False, split=("all" if args.real_root != REAL else "val"), data_section="real")
-            c2 = copy.deepcopy(cfg); c2["real"]["root"] = NEW; c2["real"]["val_every"] = 1; c2["real"].pop("test_objects", None)
+            c2 = copy.deepcopy(cfg); c2["real"]["root"] = args.s2_root; c2["real"]["val_every"] = 1; c2["real"].pop("test_objects", None)
             new = SimVisuoTactileDataset(c2, cfg.image_size, augment=False, split="all", data_section="real", shared_obj_map=val._obj_to_id)
             mp = build_model(cfg).to(dev).eval(); load_checkpoint(osp.join(OUT, prefix + run, "best_pose.pt"), mp, device=dev)
             md = build_model(cfg).to(dev).eval(); load_checkpoint(osp.join(OUT, prefix + run, "best_depth.pt"), md, device=dev)
-        A = Aligner().to(dev).eval(); A.load_state_dict(torch.load(f"outputs/aligner_k{K}{atag}/aligner.pt", map_location=dev))
+        A = Aligner().to(dev).eval(); A.load_state_dict(torch.load(args.aligner_fmt.format(K=K, atag=atag), map_location=dev))
         for o in sorted({u.split("/")[-3] for u, _ in val.samples}):
             B.get_zmap(o)
         for name, ds in ((args.first_name, val), ("session2", new)):
