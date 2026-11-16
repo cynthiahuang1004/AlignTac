@@ -1124,3 +1124,34 @@ So the IoU drop is real at K = 100 (false depth outside the contact on session-2
 (0.873 vs 0.850). Per recipe, IoU change vs zero-shot: rf_s2 −0.027 (K = 25) / −0.008 (K = 100); rfpo_s2 −0.004 / −0.108.
 `rf_s2` (session-2 pool frames keep their mesh depth labels) is the more robust adaptation recipe; rotation is the same either way.
 Decision on the paper's adaptation rows: together with the sensor-B pose-only result (user).
+
+## D22. Sensor B (GelSlim 4.0): pose-only AlignTac vs original AlignTac (2026-11-16 07:10)
+
+Runs `rss2_S_k{10,25,50,100}_maplnrpo_m` x 3 seeds (`data_S_k*_maplnrpo_m.yaml` = maplnr_m + `dense_true_only: true`), 50-epoch recipe,
+eval `eval_cross_session.py --root real_gelslim40_test_mesh --fixed-crop 1.0` (1,620 frames), dense at best_depth, pose at best_pose (`_bp`),
+translation in mm = trans_l1 * 20.5. Mean of 3 seeds (IoU std <= 0.006, rot std <= 0.16 deg).
+
+| K | Run | IoU | cMAE | normal deg | rot deg | trans mm |
+|---|---|---|---|---|---|---|
+| 10 | Labeled only | 0.780 | 0.181 | 22.61 | 11.41 | 1.43 |
+| 10 | AlignTac (original) | **0.855** | **0.121** | **19.70** | 8.72 | 1.13 |
+| 10 | AlignTac pose-only | 0.805 | 0.158 | 21.42 | 8.71 | 1.14 |
+| 25 | Labeled only | 0.849 | 0.127 | 19.50 | 8.61 | 1.17 |
+| 25 | AlignTac (original) | **0.912** | **0.082** | **16.33** | 8.26 | 1.11 |
+| 25 | AlignTac pose-only | 0.881 | 0.102 | 17.95 | 8.27 | 1.11 |
+| 50 | Labeled only | 0.900 | 0.084 | 16.82 | **7.23** | **0.96** |
+| 50 | AlignTac (original) | **0.933** | **0.063** | **14.80** | 8.16 | 1.10 |
+| 50 | AlignTac pose-only | 0.921 | 0.067 | 15.62 | 8.18 | 1.10 |
+| 100 | Labeled only | 0.933 | 0.067 | 14.99 | 8.00 | 1.03 |
+| 100 | AlignTac (original) | **0.944** | **0.054** | **14.36** | 8.08 | 1.10 |
+| 100 | AlignTac pose-only | 0.939 | 0.055 | 14.63 | 8.09 | 1.10 |
+
+Findings:
+- On sensor B the aligned-mesh dense labels carry most of the dense gain: pose-only keeps only about 1/3 to 1/2 of it (K=25 cMAE gain 0.045 -> 0.025).
+  Pose is identical between the two (same pose labels).
+- Contrast with sensor A (D17): there pose-only is slightly better on dense (K=25 cMAE 0.078 vs 0.085) and the original hurts dense at K=10.
+- Session-2 adaptation (D16, D21): the original recipe (rf_s2) is stable across K; pose-only adaptation drops IoU at K=100 (0.776 vs 0.876).
+- Recommendation: keep the original AlignTac (dense + pose from aligned mesh labels) as the single method on both sensors and for adaptation;
+  report the sensor-A K=10 dense cost honestly (aligned-label translation error, D19). Pose-only stays an ablation at most (user: do not emphasize).
+- Caveat for the paper: on sensor B at K >= 50 Labeled only has the better rotation (7.23 deg at K=50 vs 8.16) — the pose gain on sensor B is
+  only at K <= 25.
