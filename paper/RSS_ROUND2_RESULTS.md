@@ -1065,3 +1065,7 @@ User (2026-11-15): use the pose-only adaptation in the paper, and try the same i
 - **K = 100 pose-only session-2 adaptation, first seed:** session-2 IoU 0.711 (s2half) vs 0.876 for `rf_s2`; session-1 testA normal
   (0.932). Unlike K = 25 (0.873). Waiting for seeds 1–2 before reading it; possibly the shared trunk adapts to session-2 images
   while the dense head gets no session-2 dense targets.
+- **Session-1 pose-only models, zero-shot on the session-2 test presses** (2026-11-16; 3 seeds; s2half 464 frames):
+  K = 25 `kin_k25_rfpo` IoU 0.883 / cMAE 0.124 / normal 11.64° / rot 11.17° / trans 0.077 (Labeled only 0.878 / 15.34°,
+  rf 0.877 / 10.97°). K = 100 `kin_k100_rfpo` 0.884 / 0.121 / 11.20° / 10.87° (Labeled only 0.880 / 13.69°, rf 0.884 / 10.73°).
+  So zero-shot, pose-only ties or slightly beats Labeled only on dense and keeps the rotation gain. Same picture on s2test (904).
