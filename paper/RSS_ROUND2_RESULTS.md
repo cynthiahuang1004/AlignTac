@@ -1049,3 +1049,19 @@ User (2026-11-15): use the pose-only adaptation in the paper, and try the same i
 - Saved the paper as of 2026-10-30 (Overleaf commit `bf8b2b4`, 2026-10-28 20:39 UTC; no Overleaf or local paper commits on
   10-29 / 10-30): `paper/versions/AlignTac_2026-10-30.pdf` (8 pages) and `paper/versions/AlignTac_2026-10-30_long.pdf` (19 pages),
   compiled from that commit.
+
+## D18. K = 50 chain and sensor-B pose-only runs (queued 2026-11-16 03:18; user: run everything)
+
+- **K = 50, sensor A, corrected labels:** `rss2_kin_chain_k.sh 50` (renderer → aligner → labels → `kin_k50_realonly_seed{1,2}`,
+  `kin_k50_{st,rf}` x 3) and `rss2_kin_rfpo_k.sh 50` (`kin_k50_rfpo` x 3 once `data_kin_k50_rf.yaml` exists). Gives the full
+  K = 10 / 25 / 50 / 100 curve on the corrected labels.
+- **Sensor B (GelSlim 4.0), pose-only:** `rss2_S_k{10,25,50,100}_maplnrpo_m` x 3 seeds = the paper's sensor-B AlignTac runs
+  `pilot_S_k*_maplnr_m` (same label roots `real_pseudo_S_k*_m_al`, same 50-epoch recipe `train_pilot_e50_pm[_seedN].yaml`) +
+  `real.dense_true_only`. Dense frames: K = 10 has 120 of 3,240; K = 100 has 1,200 of 3,240. Sensor-B labels are not affected by the
+  session-1 label-conversion fix, so the existing Labeled-only and AlignTac sensor-B runs stay valid as baselines.
+- Eval: new mode `sb` in `rss2_train.sh` (and an `S_*` rule in `rss2_finisher.sh`). Both run `eval_cross_session.py --root
+  real_gelslim40_test_mesh --fixed-crop 1.0`, tags `sensorB_mesh` / `sensorB_mesh_bp`, into `sensorB_results.json`. The eval
+  command was checked by re-evaluating `pilot_S_k25_maplnr_m`: it reproduced the stored entry exactly (IoU 0.9113, cMAE 0.0806, 1,620 frames).
+- **K = 100 pose-only session-2 adaptation, first seed:** session-2 IoU 0.711 (s2half) vs 0.876 for `rf_s2`; session-1 testA normal
+  (0.932). Unlike K = 25 (0.873). Waiting for seeds 1–2 before reading it; possibly the shared trunk adapts to session-2 images
+  while the dense head gets no session-2 dense targets.
