@@ -1155,3 +1155,19 @@ Findings:
   report the sensor-A K=10 dense cost honestly (aligned-label translation error, D19). Pose-only stays an ablation at most (user: do not emphasize).
 - Caveat for the paper: on sensor B at K >= 50 Labeled only has the better rotation (7.23 deg at K=50 vs 8.16) — the pose gain on sensor B is
   only at K <= 25.
+
+## D23. Evaluation-only items (A) on the corrected labels: results (rss2_kin_evalA.sh, done 2026-11-16 07:31)
+
+Full log: `outputs/rss_logs/rss2_kin_evalA.log`. JSONs: `rss2_kin_label_pose_errors.json`, `rss2_kin_aligner_convergence.json`,
+`rss2_kin_pose_refine_results.json`, `rss2_kin_fit_baselines_k25.json`, `rss2_kin_fit_baselines_s2_k25.json`; L1-search labels in `real_pseudo_kin_k25_rcp`.
+
+- Label pose error vs GT (K=25, 3,367 unlabeled frames): teacher 5.76 deg / 1.14 mm -> L1 search (no aligner) 2.08 deg / 0.73 mm -> aligner 0.95 deg / 0.45 mm.
+- L1-search labels (keep 50%): kept mesh labels IoU 0.865 cMAE 0.140 rot 0.80 deg.
+- Aligner convergence (testA, init rot error r): r=15 -> 0.52 deg, r=20 -> 0.70, r=25 -> 1.73, r=30 -> 3.49 (10 iterations; most gain in 3).
+- Test-time refinement with the aligner (rot deg, testA / session 2): K=25 rf 3.17 -> 0.71 / 12.02 -> 3.22; K=10 rf 4.45 -> 2.03 / 17.48 -> 7.33;
+  K=100 rf 2.83 -> 0.39 / 10.40 -> 2.43. Labeled-only students gain as much (K=25 5.66 -> 0.95), so refinement is method-independent.
+- Optimization baselines, session 1, from GT + perturbation (rot deg, IoU): aligner stays below 2 deg up to 25 deg (0.41/0.41/0.55/1.77/3.36 at
+  10/15/20/25/30); gradient descent 0.47/1.03/5.03/8.94/13.84, ICP 2.36/5.06/7.50/9.56/12.44, grid 0.51/1.52/6.51/12.63/19.39. Aligner is
+  4-6 s for 188 frames vs gd ~80 s.
+- Session-2 pool from teacher init (133 frames): aligner rot 8.77 (med 0.60, 80.5% < 5 deg) vs gd 7.56 (med 0.74, 78.2%), icp 13.42, grid 11.76;
+  with global init the four are close (IoU 0.81-0.82, med 1.4-2.0 deg). On session 2 the aligner is not clearly better than gd on the mean.
