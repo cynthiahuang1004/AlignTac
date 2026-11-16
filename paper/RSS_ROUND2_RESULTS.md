@@ -1171,3 +1171,43 @@ Full log: `outputs/rss_logs/rss2_kin_evalA.log`. JSONs: `rss2_kin_label_pose_err
   4-6 s for 188 frames vs gd ~80 s.
 - Session-2 pool from teacher init (133 frames): aligner rot 8.77 (med 0.60, 80.5% < 5 deg) vs gd 7.56 (med 0.74, 78.2%), icp 13.42, grid 11.76;
   with global init the four are close (IoU 0.81-0.82, med 1.4-2.0 deg). On session 2 the aligner is not clearly better than gd on the mean.
+
+## D24. Session 2 / sensor B: diagnosis and method improvements (2026-11-16 21:00-21:45)
+
+User request: AlignTac should be the best on session 2 and on sensor B; think of improvements. Also queued (user OK):
+sensor-B baselines on the mesh labels, `rss2_S_k{10,25,50,100}_{blender_m,gan40m,semipm_m}` x 3 seeds (50-epoch recipe, eval `sb`;
+`data_S_k*_blender_m.yaml` = `data_S_k*_blender.yaml` with the real root swapped to `real_gelslim40_train_mesh`).
+
+**Sensor-B 8 deg diagnosis** (`diag/rss2_sensorB_pose_diag.py`, `rss2_sensorB_pose_diag.json`, per-frame errors, seed 0, best_pose):
+not symmetry and not a few outliers: modulo-180 error only 0.6-0.8 deg lower, > 30 deg frames 1.2-2.7 %, median 4.5-5.8 deg, trimmed-95 % mean 5.4-6.7 deg.
+Worst object pattern_37 (mean 20 deg, median 7.4, mod180 11-12: partly two-fold); line patterns 8-11 deg; others 3-5 deg.
+The aligned pose labels are 0.8-2.3 deg (D22), so the floor is the student's direct pose regression, not the labels.
+
+**Test-time alignment on sensor B** (`diag/rss2_ttr_pose.py`, `rss2_sensorB_ttr.json`; student pose + press depth -> 6 aligner steps,
+aligner `outputs/aligner_S_k{K}_m`, view 0.012 m; translation in mm = mean per-axis error, same as trans_l1 * 20.5):
+
+| K | Labeled only | + test-time alignment | AlignTac | + test-time alignment |
+|---|---|---|---|---|
+| 10 | 11.42 deg / 1.44 mm | 3.56 (med 0.79) / 0.54 | 8.65 / 1.13 | **2.46** (med 0.76) / **0.41** |
+| 25 | 8.61 / 1.17 | 2.12 (med 0.44) / 0.36 | 8.25 / 1.11 | **1.79** (med 0.44) / **0.31** |
+| 50 | 7.30 / 0.97 | 1.78 (med 0.29) / 0.30 | 8.18 / 1.11 | **1.57** (med 0.29) / **0.27** |
+| 100 | 8.02 / 1.03 | **1.55** (med 0.23) / **0.26** | 8.12 / 1.10 | **1.49** (med 0.23) / **0.26** |
+
+(seed 0 each). Caveat: sensor-B test poses are mesh fits to the depth labels, the aligner fits the mesh to the image, so this metric may favor
+alignment; on sensor A (robot-kinematics poses, D23) test-time alignment gives the same picture (testA K=25 AlignTac 3.17 -> 0.71 deg,
+session 2 12.02 -> 3.22 deg vs Labeled only + alignment 5.61).
+
+**Method change candidates queued (top of the queue, 3 seeds each):**
+1. Render-error gate on the aligned dense labels (`diag/rss2_gate_aligned_root.py`, new data option `real.dense_mask_keys: [rc_pose]`
+   in `vistacfusion/data/dataset.py`, default off): per object the 50 % of aligned frames with the lowest stored render error keep the
+   mesh depth label, the others keep only the aligned pose (dense loss masked). Same ranking as pseudo_label_rc.py --keep-frac.
+   Roots `real_pseudo_{kin_k10,kin_k25,kin_k100,kin_s2_k25,kin_s2_k100,S_k10_m,S_k25_m,S_k50_m,S_k100_m}_alg` (+ `real_merge_kin_k{25,100}_rfg_s2`);
+   checked: K=25 1,685 of 3,667 training frames masked, sensor B K=25 1,476 of 3,240, rfg_s2 K=25 2,083 of 4,465.
+   Runs: `S_k{10,25,50,100}_maplnrg_m` (sb), `kin_k{10,25,100}_rfg` (kin), `kin_k{25,100}_rfg_s2` (kins2).
+   Targets: sensor-A K=10 dense drop, session-2 adaptation IoU drop, while keeping more of the sensor-B dense gain than pose-only.
+2. AlignTac + physical-renderer frames, K=25 pilot: `kin_k25_rfsim` = `data_kin_k25_rf.yaml` with the PBR sim frames of the Blender baseline
+   (363 per session). Target: session-2 zero-shot rotation, where Blender K=25 (11.2 deg) beats AlignTac (13.4).
+3. Test-time alignment as part of AlignTac inference (evaluation only; to be run on every row, baselines included, for a fair table).
+
+Note: `data_S_k50_realonly_m.yaml` has `oversample: 27` (K=10: 66, K=25: 27, K=100: 7, i.e. about 660/K), so the K=50 Labeled-only
+baseline sees about twice the labeled passes of the other budgets; it is the row that beats AlignTac on sensor-B pose at K=50. Not changed.
