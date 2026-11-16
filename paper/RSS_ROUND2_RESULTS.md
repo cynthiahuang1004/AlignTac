@@ -1018,6 +1018,27 @@ User (2026-11-15): use the pose-only adaptation in the paper, and try the same i
   Checked counts: K = 10 has 120 dense frames and 3,547 pose-only; K = 25 has 300 and 3,367; `data_kin_k25_rfpo_s2` is unchanged (798 pose-only).
   Configs `data_kin_k{10,25}_rfpo.yaml`. K = 100 config written by `rss2_kin_rfpo_k.sh 100` (waited for `data_kin_k100_rf.yaml`).
   Eval mode `kin` (testA + `s2kin`). K = 10 started 18:33 on GPUs 0–2.
+- **Session-1 pose-only results (2026-11-16 00:45; 3 seeds, K = 100 rfpo 2 seeds so far; dense at `best_depth.pt`, pose at `best_pose.pt`;
+  session 2 = `s2kin`, 1,813 frames):**
+
+| K | Run | testA IoU | cMAE | Normal ° | Rot ° | Trans | s2 IoU | s2 cMAE | s2 Rot ° |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 | Labeled only | 0.895 | 0.110 | 10.43 | 9.81 | 0.084 | 0.829 | 0.150 | 26.00 |
+| 10 | AlignTac (rf) | 0.873 | 0.119 | 11.76 | 4.38 | 0.048 | 0.801 | 0.157 | 19.87 |
+| 10 | AlignTac, pose only (rfpo) | **0.898** | **0.102** | **10.13** | 4.39 | 0.048 | **0.838** | **0.148** | **19.62** |
+| 25 | Labeled only | 0.909 | 0.084 | 8.83 | 5.66 | 0.055 | 0.845 | 0.140 | 18.95 |
+| 25 | AlignTac (rf) | 0.913 | 0.085 | 9.31 | 3.12 | 0.039 | 0.853 | 0.135 | 13.40 |
+| 25 | AlignTac, pose only (rfpo) | 0.911 | **0.078** | **8.45** | 3.19 | 0.039 | 0.849 | 0.140 | 13.55 |
+| 100 | Labeled only | 0.927 | 0.055 | 6.58 | 3.21 | 0.032 | 0.849 | 0.135 | 15.17 |
+| 100 | AlignTac (rf) | 0.931 | 0.056 | 7.01 | 2.84 | 0.032 | 0.855 | 0.134 | 13.00 |
+| 100 | AlignTac, pose only (rfpo) | 0.928 | **0.051** | **6.25** | 2.83 | 0.032 | 0.851 | 0.135 | 12.46 (1 seed) |
+| | All labels (oracle) | 0.934 | 0.040 | 5.39 | 2.83 | | | | |
+
+  Seed std ≤ 0.001 IoU / 0.001 cMAE / 0.09° normal / 0.05° rot for rfpo.
+  Reading: pose-only keeps all of AlignTac's pose gain at every K, and it removes the dense cost. It also beats Labeled only on
+  the dense metrics at every K: cMAE −7 % (0.110 → 0.102, 0.084 → 0.078, 0.055 → 0.051) and normal −0.3 to −0.4°, while the depth
+  and normal heads see only the same K true labels as Labeled only. So the aligned poses of the unlabeled frames also help depth
+  through the shared trunk. At K = 100, rotation reaches the all-label oracle (2.83°).
 - **K = 100 session-2 pose-only adaptation**, `kin_k100_rfpo_s2` x 3 (`data_kin_k100_rfpo_s2.yaml` = `rf_s2` + `pose_only_src`),
   queued 18:40, for the paper table's K = 100 block. The K = 100 chain finished at 12:03 (aligned-mesh labels IoU 0.920 / cMAE 0.074 /
   rot 0.42°, 2,467 frames). The K = 100 `rf_s2` / `st_s2` adaptation students are training.
