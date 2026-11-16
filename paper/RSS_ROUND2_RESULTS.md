@@ -1211,3 +1211,17 @@ session 2 12.02 -> 3.22 deg vs Labeled only + alignment 5.61).
 
 Note: `data_S_k50_realonly_m.yaml` has `oversample: 27` (K=10: 66, K=25: 27, K=100: 7, i.e. about 660/K), so the K=50 Labeled-only
 baseline sees about twice the labeled passes of the other budgets; it is the row that beats AlignTac on sensor-B pose at K=50. Not changed.
+
+## D25. Test-time alignment adopted as part of AlignTac inference; more variants queued (2026-11-16 22:00)
+
+User decision: AlignTac inference = student prediction + test-time alignment of the pose with the same K-shot aligner (it is our method).
+Dense outputs stay the student's (the mesh at the aligned pose is worse for dense, D23). For a fair table every row, baselines included,
+gets a "+ alignment" number with the same-K aligner.
+- `rss2_ttr_all.sh` (running, loops every 30 min, stop with `outputs/rss_logs/rss2_ttr_all.stop`): every finished student ->
+  sensor A `rss2_kin_ttr_results.json` tags `{testA,s2kin,s2half,s2test}_ttr` (aligner `rss2_aligner_kin_k<K>`, oracle with K=100);
+  sensor B `rss2_sensorB_ttr.json` tag `sensorB_mesh_ttr` (aligner `aligner_S_k<K>_m`). Log `outputs/rss_logs/rss2_ttr_all.log`.
+- `diag/rss2_ttr_pose.py` reproduces `eval_pose_refine.py` exactly (kin_k25_rf testA 3.17 -> 0.71 deg, median 1.75 -> 0.26).
+  Translation there = mean per-axis error in mm.
+- Sensitivity of the number of alignment steps (3 / 6 / 10) on kin_k25_{rf,realonly} s2half and S_k25_{maplnr,realonly}_m: `rss2_ttr_iters.json`.
+- More sensor-B variants queued (3 seeds): `S_k{10,25}_maplnrg75_m` (gate keeps 75 % of the aligned dense labels; roots `real_pseudo_S_k{10,25}_m_alg75`),
+  `S_k50_realonly_m13` (K=50 Labeled only with oversample 13 instead of 27, consistent with the other budgets; the original row is kept).
