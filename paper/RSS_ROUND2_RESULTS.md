@@ -1295,3 +1295,35 @@ Depth IoU with masks at 10 % of the GT peak (own definition, not the paper metri
 
 The render error separates good from bad dense labels; the gap is largest at K=10 (where the student gains most from the gate)
 and smallest at K=100 (no student gain): consistent mechanism. Keep fraction 0.5 = the L1-search labels' keep fraction, not tuned.
+
+## D30. Label-error -> student-error experiment (H4) queued; label quality of every K=25 label source (2026-11-17)
+
+User (2026-11-17): run the label-error experiment. Design: the K=25 AlignTac training set (`real_pseudo_kin_k25_al` layout,
+3,367 aligned pool frames) with each pool label replaced by the mesh depth at the corrected kinematic GT state plus Gaussian
+pose noise (rot std / trans std per axis), press depth at GT, exact rasterization (as the GT). Everything else identical to
+`kin_k25_rf`. Roots `real_noise_kin_k25_s{0,05,1,2,4,8}` (`diag/rss2_noise_root.py`, exact zmaps cached in
+`outputs/zmap_exact_cache`), students `kin_k25_nz{0,05,1,2,4,8}` (1 seed, 150 ep) at the front of the queue (guarded until the
+root's `noise_manifest.json` exists). s0 reproduces the stored GT exactly (label cMAE 3.5e-8 mm).
+
+Label quality vs GT (`diag/rss2_label_quality.py` -> `rss2_kin_label_quality.json`; IoU of label > 0.05 mm vs GT > 0,
+contact MAE mm; aligned/pseudo frames of the pool, stride 2 for the method roots):
+
+| Label source | IoU | cMAE | rot deg | trans mm |
+|---|---|---|---|---|
+| noise s0 (0 / 0) | 0.967 | 0.000 | 0 | 0 |
+| noise s05 (0.5 deg / 0.125 mm) | 0.893 | 0.088 | 0.41 | 0.10 |
+| noise s1 (1 / 0.25) | 0.814 | 0.159 | 0.81 | 0.20 |
+| noise s2 (2 / 0.5) | 0.674 | 0.274 | 1.62 | 0.40 |
+| noise s4 (4 / 1) | 0.469 | 0.421 | 3.24 | 0.79 |
+| noise s8 (8 / 2) | 0.274 | 0.547 | 6.49 | 1.59 |
+| gated, kept dense labels (`alg` rc) | 0.921 | 0.083 | 0.41 | 0.29 |
+| gated, pose-only half (`alg` rc_pose) | 0.879 | 0.106 | 1.30 | 0.56 |
+| AlignTac, all aligned (`al`) | 0.901 | 0.094 | 0.84 | 0.42 |
+| L1 search, kept (`rcp` rc) | 0.868 | 0.139 | 0.75 | 0.41 |
+| mesh at teacher pose (`tp0`) | 0.534 | 0.370 | 5.62 | 1.11 |
+| teacher depth (`ng`, self-training) | 0.673 | 0.114 | 8.40 | 1.37 |
+
+AlignTac labels sit near the s05 level, teacher-pose mesh labels between s2 and s4. Teacher depth has a different error type
+(blurred: IoU like s2, cMAE like s05-s1), so the curve should be read on both axes.
+Rasterization: re-rendering the aligned labels with exact rasterization at the same pose leaves IoU unchanged (0.901) and lowers
+label cMAE 0.094 -> 0.084 (gated kept 0.083 -> 0.070). Small; a student test is optional.
