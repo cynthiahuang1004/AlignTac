@@ -1225,3 +1225,26 @@ gets a "+ alignment" number with the same-K aligner.
 - Sensitivity of the number of alignment steps (3 / 6 / 10) on kin_k25_{rf,realonly} s2half and S_k25_{maplnr,realonly}_m: `rss2_ttr_iters.json`.
 - More sensor-B variants queued (3 seeds): `S_k{10,25}_maplnrg75_m` (gate keeps 75 % of the aligned dense labels; roots `real_pseudo_S_k{10,25}_m_alg75`),
   `S_k50_realonly_m13` (K=50 Labeled only with oversample 13 instead of 27, consistent with the other budgets; the original row is kept).
+
+## D26. Sensor-B render-error gate (keep 50 %) done; early TTA picture (2026-11-17 01:30)
+
+Sensor B, mesh-label test set (1,620), 3 seeds; IoU / cMAE at best_depth, rot / trans at best_pose (trans = trans_l1 * 20.5 mm):
+
+| K | Labeled only | AlignTac (`maplnr_m`) | pose-only (`maplnrpo_m`) | gated 50 % (`maplnrg_m`) |
+|---|---|---|---|---|
+| 10 | 0.780 / 0.181 / 11.41 | **0.855 / 0.121** / 8.72 | 0.805 / – / 8.71 | 0.849 / 0.127 / 8.71 |
+| 25 | 0.849 / 0.127 / 8.61 | **0.912** / 0.082 / 8.26 | 0.881 / – / 8.27 | 0.905 / **0.081** / 8.26 |
+| 50 | 0.900 / 0.084 / **7.23** | **0.933** / 0.063 / 8.16 | 0.921 / – / 8.18 | 0.932 / **0.061** / 8.16 |
+| 100 | 0.933 / 0.067 / **8.00** | **0.944 / 0.054** / 8.08 | 0.939 / – / 8.09 | 0.941 / 0.055 / 8.09 |
+
+Gating does not help on sensor B (IoU -0.001 to -0.007, cMAE within +-0.006, pose identical). Keep the original AlignTac.
+The 75 % gate and the sensor-A / session-2 gated runs are still pending.
+
+Test-time alignment, number of steps (seed 0): S_k25_maplnr_m 3 / 6 / 10 steps = 1.84 / 1.79 / 1.78 deg; kin_k25_rf s2half 3.74 / – / 3.48.
+6 steps kept.
+
+Early TTA table (3-seed means, rot deg before -> after alignment): with alignment the Blender baseline is strong on session 2.
+- s2half K=25: Labeled only 15.3 -> 4.40, AlignTac 11.0 -> 3.88, Blender 9.7 -> **2.48**, AlignTac + session-2 adaptation 7.5 -> 2.91.
+- s2kin K=25: Labeled only 19.0 -> 8.44, AlignTac 13.4 -> 5.43, Blender 11.2 -> **5.15**.
+- testA K=25: AlignTac 3.12 -> **0.72**, Blender 4.63 -> 0.92, Labeled only 5.65 -> 0.85. testA K=10: AlignTac 4.38 -> 1.96, Blender 5.55 -> **1.34**.
+Open: why AlignTac's starting poses on session 2 align worse than Blender's (per-object / large-error analysis next); `kin_k25_rfsim` targets this.
