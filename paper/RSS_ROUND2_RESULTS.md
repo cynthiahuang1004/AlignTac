@@ -1280,3 +1280,18 @@ Queued for the gated recipe (3 seeds each; sensor-B 3-seed baselines `S_k<K>_{bl
 - `kin_k25_rcpg`: "AlignTac, L1 search" row (Table II), L1-search labels `real_pseudo_kin_k25_rcp` with the same dense mask
   (that root already marks the non-kept half `rc_pose`).
 `rss2_ttr_all.sh` now also covers rfgsim / rfgls / rcpg. Extra eval (Blender and gated zero-shot on s2half): `outputs/rss_logs/rss2_s2half_extra.log`.
+
+## D29. Label-level check of the gate (no test frame used) (2026-11-17)
+
+`diag/rss2_gate_label_check.py`: aligned labels of the session-1 pool vs the corrected kinematic labels (`real_filtered_kin`).
+Depth IoU with masks at 10 % of the GT peak (own definition, not the paper metric).
+
+| K | kept: rot mean / med, trans, IoU, >5 deg | gated: rot mean / med, trans, IoU, >5 deg | Spearman(render err, IoU) |
+|---|---|---|---|
+| 10 | 1.19 / 0.39 deg, 0.37 mm, 0.915, 1.4 % | 4.91 / 0.56 deg, 1.26 mm, 0.799, 13.8 % | -0.45 |
+| 25 | 0.42 / 0.23, 0.27, 0.939, 0.1 % | 1.47 / 0.30, 0.62, 0.894, 3.4 % | -0.47 |
+| 50 | 0.43 / 0.18, 0.22, 0.950, 0.3 % | 1.01 / 0.20, 0.39, 0.923, 2.1 % | -0.40 |
+| 100 | 0.31 / 0.14, 0.23, 0.956, 0.2 % | 0.53 / 0.15, 0.39, 0.935, 0.9 % | -0.33 |
+
+The render error separates good from bad dense labels; the gap is largest at K=10 (where the student gains most from the gate)
+and smallest at K=100 (no student gain): consistent mechanism. Keep fraction 0.5 = the L1-search labels' keep fraction, not tuned.
