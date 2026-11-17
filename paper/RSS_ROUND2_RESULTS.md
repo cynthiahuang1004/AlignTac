@@ -1248,3 +1248,21 @@ Early TTA table (3-seed means, rot deg before -> after alignment): with alignmen
 - s2kin K=25: Labeled only 19.0 -> 8.44, AlignTac 13.4 -> 5.43, Blender 11.2 -> **5.15**.
 - testA K=25: AlignTac 3.12 -> **0.72**, Blender 4.63 -> 0.92, Labeled only 5.65 -> 0.85. testA K=10: AlignTac 4.38 -> 1.96, Blender 5.55 -> **1.34**.
 Open: why AlignTac's starting poses on session 2 align worse than Blender's (per-object / large-error analysis next); `kin_k25_rfsim` targets this.
+
+## D27. Gate results on sensor A / session 2; sensor-B gate 75 %; consistent K=50 Labeled only (2026-11-17 18:30)
+
+3-seed means. Dense (IoU / cMAE) at best_depth, rot deg at best_pose, "+align" = test-time alignment rot deg (same-K aligner).
+
+Sensor A testA: K=10 rf 0.873 / 0.119 -> **rfg 0.902 / 0.105** (Labeled only 0.895 / 0.110, Blender 0.896 / 0.106); rot 4.42, +align 1.97
+(Blender +align 1.34). K=25 rf 0.913 / 0.085 -> **rfg 0.919 / 0.077**; rot 3.18, +align 0.77. K=100 rf 0.931 / 0.056 -> rfg 0.931 / 0.054.
+Session 2 zero-shot (s2kin, 1,813): K=10 rf 0.801 -> rfg 0.845 (Blender 0.845); K=25 rf 0.853 -> **rfg 0.859** (above the all-label oracle 0.855,
+Blender 0.851), +align 5.34 (Blender 5.15); K=100 rfg 0.855, +align **4.40** (Blender 6.44, oracle 4.83).
+Session-2 adaptation (s2half, 464): K=25 rf_s2 0.850 / 0.126 -> **rfg_s2 0.880 / 0.117** (Labeled only 0.878 / 0.124), rot 7.59, +align 2.88
+(Blender +align 2.48); K=100 rfg_s2 **0.885 / 0.117**, rot 6.02, +align **1.88** (rf_s2 1.88).
+=> The gate removes the dense drop of AlignTac on sensor A and session 2 with pose unchanged.
+
+Sensor B: gate 75 % K=10 0.853 / 0.124, K=25 0.910 / 0.083 (original 0.855 / 0.121, 0.912 / 0.082; gate 50 % 0.849, 0.905). Pose identical.
+K=50 Labeled only with consistent oversample 13 (`S_k50_realonly_m13`): 0.897 / 0.086, rot 8.05 (the old 7.23 came from oversample 27);
++align 1.58 = AlignTac 1.58.
+Sensor-B baselines on mesh labels so far 1 seed (pilot_, best_pose rot 9.7-13.2 deg, IoU below AlignTac at every K); the 3-seed rss2_ reruns are queued.
+Running: kin_k25_rfsim x3, kin_k{10,25}_gank x3, kinloo_blender x3.
