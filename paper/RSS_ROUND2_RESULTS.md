@@ -1266,3 +1266,17 @@ K=50 Labeled only with consistent oversample 13 (`S_k50_realonly_m13`): 0.897 / 
 +align 1.58 = AlignTac 1.58.
 Sensor-B baselines on mesh labels so far 1 seed (pilot_, best_pose rot 9.7-13.2 deg, IoU below AlignTac at every K); the 3-seed rss2_ reruns are queued.
 Running: kin_k25_rfsim x3, kin_k{10,25}_gank x3, kinloo_blender x3.
+
+## D28. Method decision: AlignTac = gated recipe (2026-11-17)
+
+User decision: the method is the render-error-gated recipe (per object the 50 % of aligned frames with the lowest render error keep
+the mesh depth label; the others keep only the aligned pose, dense loss masked; `real.dense_mask_keys: [rc_pose]`), plus test-time
+alignment of the pose (D25). Sensor A `kin_k<K>_rfg`, session-2 adaptation `kin_k<K>_rfg_s2`, sensor B `S_k<K>_maplnrg_m`.
+
+Queued for the gated recipe (3 seeds each; sensor-B 3-seed baselines `S_k<K>_{blender_m,gan40m,semipm_m}` moved to the front):
+- `kin_k25_rfgsim`: gated + PBR sim frames (counterpart of `kin_k25_rfsim`, running), for session-2 zero-shot rotation.
+- `kin_k50_rfg`: K=50 row (new root `real_pseudo_kin_k50_alg`: kept 1,534, gated 1,533).
+- `kin_k{10,25,50,100}_rfgls`: "+ learned synth." row, gated + learned-renderer frames `samples_gkin_k<K>` (363 per session).
+- `kin_k25_rcpg`: "AlignTac, L1 search" row (Table II), L1-search labels `real_pseudo_kin_k25_rcp` with the same dense mask
+  (that root already marks the non-kept half `rc_pose`).
+`rss2_ttr_all.sh` now also covers rfgsim / rfgls / rcpg. Extra eval (Blender and gated zero-shot on s2half): `outputs/rss_logs/rss2_s2half_extra.log`.

@@ -20,7 +20,7 @@ while [ ! -f $L/rss2_ttr_all.stop ]; do
   # ---- sensor A (one call per budget and root; the script skips keys already present) ----
   for K in 10 25 50 100; do A=outputs/rss2_aligner_kin_k$K/aligner.pt; [ -f $A ] || continue
     for rt in real_filtered_kin_testA:testA real_s2_kin_all:s2kin real_s2_kin_testhalf_c464:s2half real_s2_kin_testhalf:s2test; do t=${rt#*:}_ttr; R=""
-      for v in realonly st rf rfpo rfg rfsim blender gank ganfull rf_s2 st_s2 rfpo_s2 rfg_s2; do [ -f $P/data_kin_k${K}_$v.yaml ] || continue
+      for v in realonly st rf rfpo rfg rfsim rfgsim rfgls rcpg blender gank ganfull rf_s2 st_s2 rfpo_s2 rfg_s2; do [ -f $P/data_kin_k${K}_$v.yaml ] || continue
         for sd in "" _seed1 _seed2; do r=kin_k${K}_$v$sd; done_run rss2_$r || continue; has $JA rss2_$r/$t || R="$R $r:rss2_:$A"; done; done
       [ -n "$R" ] || continue; gpu
       $PY $TTR --view 0.017502 --root $G/${rt%%:*} --json $JA --tag $t $R 2>&1 | grep -E ' n=' >> $L/rss2_ttr_all.log
