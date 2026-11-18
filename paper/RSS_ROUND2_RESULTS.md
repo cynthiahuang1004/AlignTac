@@ -1327,3 +1327,28 @@ AlignTac labels sit near the s05 level, teacher-pose mesh labels between s2 and 
 (blurred: IoU like s2, cMAE like s05-s1), so the curve should be read on both axes.
 Rasterization: re-rendering the aligned labels with exact rasterization at the same pose leaves IoU unchanged (0.901) and lowers
 label cMAE 0.094 -> 0.084 (gated kept 0.083 -> 0.070). Small; a student test is optional.
+
+## D31. rfsim (AlignTac labels + 363 Blender sim frames/session), K=25, 3 seeds (2026-11-18)
+
+Same as `kin_k25_rf` (ungated) plus the Blender sim frames of the Blender baseline. Rot = deg (best_pose ckpt), TTA = 6 aligner steps.
+
+| eval | run | IoU | cMAE | rot | rot +TTA | rot median +TTA | trans mm +TTA |
+|---|---|---|---|---|---|---|---|
+| testA | Blender | 0.910 | 0.082 | 4.63 | 0.92 | 0.26 | 0.39 |
+| testA | rf | 0.913 | 0.085 | 3.12 | 0.72 | 0.26 | 0.42 |
+| testA | rfg | 0.919 | 0.077 | 3.18 | 0.77 | 0.26 | 0.42 |
+| testA | rfsim | 0.911 | 0.084 | 3.36 | **0.69** | 0.26 | 0.38 |
+| s2kin | Blender | 0.851 | 0.142 | 11.21 | **5.15** | 0.54 | 1.16 |
+| s2kin | rf | 0.853 | 0.135 | 13.40 | 5.43 | 0.54 | 0.94 |
+| s2kin | rfg | 0.859 | 0.131 | 13.24 | 5.34 | 0.53 | 0.94 |
+| s2kin | rfsim | 0.851 | 0.135 | **10.97** | 5.84 | 0.53 | 1.05 |
+| s2half | Blender | 0.878 | 0.129 | 9.74 | **2.48** | 0.47 | 1.09 |
+| s2half | rf | 0.877 | 0.124 | 10.96 | 3.88 | 0.49 | 0.91 |
+| s2half | rfg | 0.891 | 0.118 | 10.96 | 3.95 | 0.49 | 0.91 |
+| s2half | rfsim | (dense not evaluated) | | **9.42** | 2.79 | 0.48 | 0.89 |
+
+- Adding sim frames to AlignTac labels gives the best pre-TTA rotation on session 2 (s2kin 10.97, s2half 9.42) and the best TTA
+  rotation on testA (0.69), but no dense gain (IoU 0.911 vs rfg 0.919) and after TTA Blender is still lower on session 2.
+- After TTA the median rotation is the same for every run (0.26 / 0.53 / 0.48 deg): the mean differences come from the tail
+  (TTA failures from bad initial poses). Report a success rate (e.g. < 2 deg) next to the mean.
+- The gated + sim version (`kin_k25_rfgsim`, 3 seeds) is queued.
