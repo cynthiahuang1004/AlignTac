@@ -1387,3 +1387,10 @@ Not on the list but noticed: the Table IV background-conditioned renderer (`rss2
 K = 10 at 50 %: 0.897 / 0.106 / 1.19 vs random 0.839 / 0.144 / 3.15 vs oracle 0.912 / 0.081 / 1.35. The render-error gate is far better
 than random at every K and close to the oracle on IoU and rotation (the oracle ranks by cMAE, so it wins on cMAE). Spearman(render error,
 label cMAE) 0.16-0.40.
+
+D32 preparation finished 2026-11-18 08:15 (all 13 jobs queued). Label quality of the full K=25 pool (3,367 frames; IoU / cMAE mm / rot deg):
+teacher depth 0.671 / 0.115 / 5.76; ICP 0.761 / 0.203 / 2.76; grid 0.811 / 0.185 / 1.96; GD 0.856 / 0.127 / 1.43; aligner (`_al`)
+0.897 / 0.097 / 0.95 (D32 table, keep 100 %). LOO-3 pool of the held-out objects (1,118 frames): teacher `kinloo_blender` depth
+0.846 / 0.121 / 4.89, aligned mesh (aligner never saw these objects) 0.770 / 0.175 / 1.19. On new objects the Blender teacher's depth
+is better than the aligned mesh label (old labels: 0.575 / 0.322 vs 0.594 / 0.331); only the pose label is clearly better, so the LOO-3
+students may gain on pose but not on dense.
