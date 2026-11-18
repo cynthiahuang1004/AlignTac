@@ -10,6 +10,8 @@ The search window is +-7 mm around the sensor centre (local localization on a kn
 Metrics: rotation error mean / median, symmetry-aware (modulo the mesh's rotational period), translation = mean(|dx|, |dy|) in mm,
 success = (symmetry-aware rot < 2 deg and trans < 0.5 mm) and the looser (5 deg, 1 mm).
 usage: python ablation/pilot_robosoft/rss2_localize.py --device cuda:0 T_k25_realonly:pilot150_:25 T_k25_rf:pilot150_:25
+Corrected labels: --kin (splits testA = real_filtered_kin_testA, s2half = real_s2_kin_testhalf_c464, reference root real_filtered_kin,
+aligner outputs/rss2_aligner_kin_k<K>, full stored gel view B.VIEW = 0.017502); write to a new --json.  Defaults = the old-label setup.
 """
 import argparse, contextlib, copy, io, json, math, os, os.path as osp, sys
 import cv2, numpy as np, torch
@@ -75,18 +77,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+", help="run:prefix:K"); ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--splits", default="testA,s2half"); ap.add_argument("--json", default=osp.join(ROOT, "ablation/pilot_robosoft/rss2_localize.json"))
+    ap.add_argument("--kin", action="store_true", help="corrected labels (see the docstring)")
     args = ap.parse_args(); os.chdir(ROOT); dev = args.device
+    ref_root, al_fmt = f"{G}/real_filtered", "outputs/aligner_k{}_realonly/aligner.pt"
+    if args.kin:
+        SPLITS.update(testA=f"{G}/real_filtered_kin_testA", s2half=f"{G}/real_s2_kin_testhalf_c464")
+        ref_root, al_fmt = f"{G}/real_filtered_kin", "outputs/rss2_aligner_kin_k{}/aligner.pt"; B.VIEW = 0.017502
     sym = json.load(open(FB.SYM)); period = lambda o: sym.get(o, {}).get("period_deg", 360.0)  # noqa: E731
     res = json.load(open(args.json)) if osp.exists(args.json) else {}
     for spec in args.runs:
         run, prefix, K = spec.split(":")[:3]; base = __import__("re").sub(r"(_seed\d+)+$", "", run)
         cfg = merge_configs("ablation/encoder/tac_sitr_single.yaml", "ablation/pilot_robosoft/train_pilot_e50.yaml", f"ablation/pilot_robosoft/data_{base}.yaml")
         with contextlib.redirect_stdout(io.StringIO()):
-            c0 = copy.deepcopy(cfg); c0["real"]["root"] = f"{G}/real_filtered"; c0["real"].pop("exclude_frames", None)
+            c0 = copy.deepcopy(cfg); c0["real"]["root"] = ref_root; c0["real"].pop("exclude_frames", None)
             ref = SimVisuoTactileDataset(c0, cfg.image_size, augment=False, split="val", data_section="real")
             mp = build_model(cfg).to(dev).eval(); load_checkpoint(osp.join(OUT, prefix + run, "best_pose.pt"), mp, device=dev)
             md = build_model(cfg).to(dev).eval(); load_checkpoint(osp.join(OUT, prefix + run, "best_depth.pt"), md, device=dev)
-        A = Aligner().to(dev).eval(); A.load_state_dict(torch.load(f"outputs/aligner_k{K}_realonly/aligner.pt", map_location=dev))
+        A = Aligner().to(dev).eval(); A.load_state_dict(torch.load(al_fmt.format(K), map_location=dev))
         for o in ref._obj_to_id:
             try:
                 B.get_zmap(o)

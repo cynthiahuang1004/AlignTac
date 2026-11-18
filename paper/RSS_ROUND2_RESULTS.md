@@ -1352,3 +1352,38 @@ Same as `kin_k25_rf` (ungated) plus the Blender sim frames of the Blender baseli
 - After TTA the median rotation is the same for every run (0.26 / 0.53 / 0.48 deg): the mean differences come from the tail
   (TTA failures from bad initial poses). Report a success rate (e.g. < 2 deg) next to the mean.
 - The gated + sim version (`kin_k25_rfgsim`, 3 seeds) is queued.
+
+## D32. Extended-abstract experiment list on the corrected labels (queued 2026-11-18 07:20; user: keep the old-label results as fallback)
+
+Old-label results (P0-1 ... P1-7 above, their JSONs and runs) are kept unchanged; everything below writes new roots / runs / JSONs.
+Status of the 7 items before this entry: on the corrected labels only the basin sweep and the optimization label quality on a subset
+existed (D23); everything else was old-label only.
+
+| Item | New-label work | Outputs |
+|---|---|---|
+| 1 Optimization-based alignment | grid / ICP / GD fitted on the full K=25 pool (3,367 frames, teacher-pose init) -> roots `real_pseudo_kin_k25_{grid,icp,gd}` (keep 1.0, same as `_al`) -> students `kin_k25_{icp,gd,grid}` x 3 | `rss2_kin_fit_s1_k25_full.json`, `outputs/rss2_fits/kin_s1_k25/` |
+| 2 Semi-supervised | mean teacher w = 1 (`data_kin_k25_mt_w1.yaml` = the self-training root, `train_pilot_e150_pm_mt_w1[_seedN].yaml`) x 3 | `rss2_kin_testA_results.json` |
+| 3 Init robustness | basin: done (D23). Global init: in item 7 (global search -> alignment) | `rss2_kin_localize.json` |
+| 4 Unseen objects (LOO-3) | split `real_loo3_kin(_test)` (`diag/rss2_loo3_kin_split.py`, 1,244 / 635 TEST frames, same odd/even rule) -> aligner `outputs/rss2_aligner_kinloo9` (9 seen objects, all corrected labels) -> teacher `rss2_kinloo_blender` -> aligned + gated labels -> `kinloo3_alg` x 3, `kinloo3_oracle` x 1 -> eval with `kinloo_{blender,realonly}` x 3 on `real_loo3_kin_test` | `rss2_kinloo3_results.json` (tags loo3kin / _bp) |
+| 5 Unlabeled quantity | random 25 % / 50 % of the pool per object (`rss2_subset_root.py --pool-frac`, seed 0; self-training uses the same frames via `--like`): `kin_k25_rfg_u{25,50}` x 3, `kin_k25_st_u{25,50}` x 1 | testA / s2kin JSONs |
+| 6 Confidence | label-level curve (`diag/rss2_selective_labels.py`, done) + gate controls `kin_k25_rfgrand` x 3 (random 50 %), `kin_k25_rfgora` x 1 (true-error 50 %); `rss2_gate_aligned_root.py --rank random/oracle` | `rss2_kin_selective_labels.json` |
+| 7 Single-touch localization | `rss2_localize.py --kin` (head / head+align / global / global+align), K = 25 realonly / rfg / blender x 3 seeds, K = 100 seed 0 | `rss2_kin_localize.json` |
+
+Driver `rss2_kin_round3.sh opt|loo|loc` (log `rss2_kin_round3.log`). Queue order: opt + loo students, then mt, rfgrand, rfgora, u25/u50
+(all before the sensor-B baseline seeds). `rss2_subset_root.py` now keeps shim paths and refuses to overwrite. TTA loop variant list
+extended (opt / mt / gate controls / u-subsets / nz).
+Not on the list but noticed: the Table IV background-conditioned renderer (`rss2_kin_loo.sh`) failed on 11-17 at rendering
+(`outputs/session_bg/real/button__session_000.png` missing), so `kinloo_bgcondloo` and `kinloo_ganfull` were never queued.
+
+**Item 6, label-level result (K = 25, 3,367 aligned frames; IoU / cMAE mm / rot deg of the kept labels):**
+
+| keep | render error (method) | random | true error (oracle) |
+|---|---|---|---|
+| 25 % | 0.926 / 0.080 / 0.32 | 0.902 / 0.096 / 1.11 | 0.931 / 0.055 / 0.49 |
+| 50 % | 0.922 / 0.083 / 0.42 | 0.897 / 0.098 / 0.90 | 0.924 / 0.065 / 0.47 |
+| 75 % | 0.915 / 0.086 / 0.50 | 0.896 / 0.097 / 0.98 | 0.918 / 0.075 / 0.51 |
+| 100 % | 0.897 / 0.097 / 0.95 | same | same |
+
+K = 10 at 50 %: 0.897 / 0.106 / 1.19 vs random 0.839 / 0.144 / 3.15 vs oracle 0.912 / 0.081 / 1.35. The render-error gate is far better
+than random at every K and close to the oracle on IoU and rotation (the oracle ranks by cMAE, so it wins on cMAE). Spearman(render error,
+label cMAE) 0.16-0.40.

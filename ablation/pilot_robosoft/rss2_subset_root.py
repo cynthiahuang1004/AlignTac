@@ -34,14 +34,16 @@ else:
     for o, L in sorted(by_obj.items()):
         keep.update(np.array(L)[rng.permutation(len(L))[:int(round(len(L) * args.pool_frac))]].tolist())
 drop = set(pool) - keep
-shutil.rmtree(args.out, ignore_errors=True); n = 0
+assert not osp.exists(args.out), args.out   # never overwrite an existing root
+_lk = lambda p: os.readlink(p) if osp.islink(p) else p  # noqa: E731  keep the shim paths (mount points swap across reboots)
+n = 0
 for unit in sorted(glob.glob(osp.join(args.src, "*", "session_*", "sensor_0000"))):
     ou = unit.replace(args.src, args.out); os.makedirs(osp.join(ou, "samples")); os.makedirs(osp.join(ou, "raw_data"))
     for name in ("rgb", "calibration", "id_map.json"):
         if osp.lexists(osp.join(unit, name)):
-            os.symlink(osp.realpath(osp.join(unit, name)), osp.join(ou, name))
+            os.symlink(_lk(osp.join(unit, name)), osp.join(ou, name))
     if osp.lexists(osp.join(osp.dirname(unit), "session.json")):
-        os.symlink(osp.realpath(osp.join(osp.dirname(unit), "session.json")), osp.join(osp.dirname(ou), "session.json"))
+        os.symlink(_lk(osp.join(osp.dirname(unit), "session.json")), osp.join(osp.dirname(ou), "session.json"))
     base = "/".join(unit.split("/")[-3:])
     for png in sorted(os.listdir(osp.join(unit, "samples"))):
         idx = png[:4]
@@ -50,7 +52,7 @@ for unit in sorted(glob.glob(osp.join(args.src, "*", "session_*", "sensor_0000")
         for sub, fn in (("samples", png), ("raw_data", idx + "_gt.npy"), ("raw_data", idx + "_pose.json")):
             s = osp.join(unit, sub, fn)
             if osp.lexists(s):
-                os.symlink(osp.realpath(s), osp.join(ou, sub, fn))
+                os.symlink(_lk(s), osp.join(ou, sub, fn))
         n += 1
 json.dump({"src": args.src, "args": vars(args), "pool": len(pool), "kept": sorted(keep), "dropped": len(drop)}, open(osp.join(args.out, "rss2_subset.json"), "w"))
 print(f"{args.out}: pool {len(pool)} -> kept {len(keep)} ({len(drop)} dropped); {n} frames linked in total")
