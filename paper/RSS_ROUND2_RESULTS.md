@@ -1424,3 +1424,12 @@ Findings:
 - AlignTac already trains the K-shot renderer, so adding its sim images costs nothing: `kin_k<K>_rfgls` (gated labels + learned-renderer
   sim, 363 frames/session) moved to the front of the queue (K = 25, 10 x 3 right after rfgsim; K = 100 x 3 and the K = 100 GAN baseline
   x 3 before the sensor-B baseline seeds).
+
+## D34. First D30 / D32 student results (2026-11-18 20:00; partial)
+
+testA IoU / cMAE at best_depth, session-2 (s2kin) rotation at best_pose, K = 25:
+label-error students (1 seed): nz0 0.935 / 0.040 / 12.78; nz05 0.915 / 0.065 / 12.96; nz1 0.846 / 0.105 / 13.04; nz2 0.677 / 0.137 / 13.02;
+nz4 0.457 / 0.267 / 13.68; nz8 0.314 / 0.363 / 14.79.  Monotonic in the label error; dense collapses, pose barely moves.
+AlignTac rfg (3 seeds) 0.919 / 0.077 / 13.24 sits between nz0 and nz05.
+ICP labels (3 seeds) 0.595 / 0.144 / 15.59 (worse than Labeled only 0.909 / 0.084 / 18.95 on dense); mean teacher w=1 (2 seeds)
+0.911 / 0.088 / 18.65 = Labeled only; rfgsim (2 seeds) 0.921 / 0.079 / 10.91; GAN baseline (3 seeds) 0.919 / 0.065 / 10.87 (best cMAE).
