@@ -1394,3 +1394,33 @@ teacher depth 0.671 / 0.115 / 5.76; ICP 0.761 / 0.203 / 2.76; grid 0.811 / 0.185
 0.846 / 0.121 / 4.89, aligned mesh (aligner never saw these objects) 0.770 / 0.175 / 1.19. On new objects the Blender teacher's depth
 is better than the aligned mesh label (old labels: 0.575 / 0.322 vs 0.594 / 0.331); only the pose label is clearly better, so the LOO-3
 students may gain on pose but not on dense.
+
+## D33. Success rate after test-time alignment (|rot| < 2 deg), all TTA entries, mean ± std over 3 seeds (2026-11-18)
+
+Per-frame TTA errors backfilled for all 462 entries (`outputs/rss2_ttr_frames/`, `diag/rss2_ttr_backfill.py`; every recomputed mean equals
+the stored one); table `diag/rss2_success_table.py` -> `rss2_kin_success_rates.json`. Fraction of frames with |rot| < 2 deg after TTA:
+
+| K | eval | Labeled only | self-train | Blender | GAN (K-shot renderer) | rf | **rfg** | rfsim | rfg_s2 |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 | testA | 0.919 | 0.887 | **0.952** | 0.936 | 0.940 | 0.939 | | |
+| 10 | s2kin | 0.596 | 0.613 | 0.795 | **0.797** | 0.693 | 0.694 | | |
+| 10 | s2half | 0.698 | 0.719 | 0.852 | **0.879** | 0.768 | 0.777 | | |
+| 25 | testA | 0.964 | 0.947 | 0.968 | 0.972 | 0.972 | 0.972 | 0.972 | **0.975** |
+| 25 | s2kin | 0.788 | 0.748 | 0.841 | **0.862** | 0.850 | 0.853 | 0.844 | 0.826 |
+| 25 | s2half | 0.882 | 0.841 | 0.918 | **0.930** | 0.894 | 0.892 | 0.913 | 0.923 |
+| 100 | testA | 0.994 | 0.984 | 0.982 | | 0.994 | 0.993 | | 0.993 |
+| 100 | s2kin | 0.878 | 0.815 | 0.851 | (queued) | 0.892 | 0.892 | | **0.905** |
+| 100 | s2half | 0.906 | 0.881 | 0.909 | (queued) | 0.934 | 0.932 | | **0.935** |
+
+Seed std 0.001-0.011 (K=10 rf / st up to 0.02). Sensor B (K = 10 / 25 / 50 / 100): AlignTac gated 0.807 / 0.914 / 0.952 / 0.964;
+Blender K=25 0.908, self-training K=25 0.874, Labeled only (oversample 13) K=50 0.953.
+
+Findings:
+- On session 2 at K <= 25 the K-shot learned-renderer baseline (GAN) has the highest success rate (K=25 s2kin 0.862 vs rfg 0.853,
+  s2half 0.930 vs 0.892; K=10 0.797 vs 0.694). At K=10 Blender is also clearly ahead of AlignTac on session 2.
+  AlignTac wins at K=100 (GAN K=100 still queued) and ties on session 1.
+- Pre-TTA success is highest for AlignTac everywhere (testA K=25 0.540 vs GAN 0.392 / Blender 0.419): AlignTac's student pose is the
+  most accurate, but its failures are the ones TTA cannot recover on session 2 (sim-trained students fail less badly under the session shift).
+- AlignTac already trains the K-shot renderer, so adding its sim images costs nothing: `kin_k<K>_rfgls` (gated labels + learned-renderer
+  sim, 363 frames/session) moved to the front of the queue (K = 25, 10 x 3 right after rfgsim; K = 100 x 3 and the K = 100 GAN baseline
+  x 3 before the sensor-B baseline seeds).
