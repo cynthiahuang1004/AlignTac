@@ -6,6 +6,11 @@ parameter (sensor B: 0.012 m) and only the given root is evaluated.  Evaluation 
 
 usage: python ablation/pilot_robosoft/diag/rss2_ttr_pose.py --view 0.012 --root <root> --fixed-crop 1.0 --json <json> --tag <tag> \
          run:prefix:aligner.pt ...
+
+Per-frame errors go to outputs/rss2_ttr_frames/<prefix><run>__<tag>.npz (obj, signed rot deg and trans mm before / after),
+and the JSON entry gets success rates (fraction of frames with |rot| < 1 / 2 / 5 deg, before and after alignment).
+--backfill-frames: also evaluate keys already in the JSON whose frame file is missing; their JSON entry is NOT changed
+(only the frame file is written, and the recomputed mean is printed next to the stored one as a check).
 """
 import argparse, contextlib, copy, io, json, math, os, os.path as osp, sys
 import numpy as np, torch
@@ -59,13 +64,16 @@ def main():
     ap.add_argument("--json", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--device", default="cuda:0")
+    ap.add_argument("--frames-dir", default="outputs/rss2_ttr_frames")
+    ap.add_argument("--backfill-frames", action="store_true")
     a = ap.parse_args()
     os.chdir(ROOT); dev = a.device; B.VIEW = a.view
     res = json.load(open(a.json)) if osp.exists(a.json) else {}
     for spec in a.runs:
         run, prefix, apath = spec.split(":")
         key = f"{prefix}{run}/{a.tag}"
-        if key in res:
+        fp = osp.join(a.frames_dir, f"{prefix}{run}__{a.tag}.npz")
+        if key in res and not (a.backfill_frames and not osp.exists(fp)):
             print("skip", key); continue
         import re
         base = re.sub(r'(_seed\d+)+$', '', run)
@@ -84,9 +92,16 @@ def main():
             B.get_zmap(o)
         rows = run_split(mp, md, A, ds, dev, a.iters)
         v = np.array([r[1:] for r in rows], float)
+        os.makedirs(a.frames_dir, exist_ok=True)
+        np.savez(fp + ".tmp.npz", obj=np.array([r[0] for r in rows]), rot0=v[:, 0], trans0=v[:, 1], rot1=v[:, 2], trans1=v[:, 3])
+        os.replace(fp + ".tmp.npz", fp)
+        if key in res:   # backfill: frame file only, stored entry untouched
+            print(f"{key:50s} frames saved; rot_al stored {res[key]['rot_al']:.3f} recomputed {np.abs(v[:, 2]).mean():.3f}", flush=True)
+            continue
         r = dict(n=len(rows), rot=float(np.abs(v[:, 0]).mean()), rot_al=float(np.abs(v[:, 2]).mean()),
                  rot_med=float(np.median(np.abs(v[:, 0]))), rot_med_al=float(np.median(np.abs(v[:, 2]))),
-                 trans_mm=float(v[:, 1].mean()), trans_mm_al=float(v[:, 3].mean()), view=a.view, iters=a.iters, root=a.root, aligner=apath)
+                 trans_mm=float(v[:, 1].mean()), trans_mm_al=float(v[:, 3].mean()), view=a.view, iters=a.iters,
+                 **{f"lt{t}{sfx}": float((np.abs(v[:, c]) < t).mean()) for t in (1, 2, 5) for sfx, c in (("", 0), ("_al", 2))}, root=a.root, aligner=apath)
         res[key] = r; json.dump(res, open(a.json, "w"), indent=1)
         print(f"{key:50s} n={r['n']} rot {r['rot']:.2f} -> {r['rot_al']:.2f} (med {r['rot_med']:.2f} -> {r['rot_med_al']:.2f}) "
               f"trans {r['trans_mm']:.2f} -> {r['trans_mm_al']:.2f} mm", flush=True)
