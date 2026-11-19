@@ -1433,3 +1433,33 @@ nz4 0.457 / 0.267 / 13.68; nz8 0.314 / 0.363 / 14.79.  Monotonic in the label er
 AlignTac rfg (3 seeds) 0.919 / 0.077 / 13.24 sits between nz0 and nz05.
 ICP labels (3 seeds) 0.595 / 0.144 / 15.59 (worse than Labeled only 0.909 / 0.084 / 18.95 on dense); mean teacher w=1 (2 seeds)
 0.911 / 0.088 / 18.65 = Labeled only; rfgsim (2 seeds) 0.921 / 0.079 / 10.91; GAN baseline (3 seeds) 0.919 / 0.065 / 10.87 (best cMAE).
+
+## D35. Gated + synthetic data: rfgls (learned-renderer synth) and rfgsim (PBR sim) done (2026-11-19 03:00)
+
+K = 25, 3 seeds (mean). Dense = testA / s2kin at best_depth; pre-TTA rot = best_pose; TTA = rot_al; <2° = fraction of frames
+(rss2_kin_success_rates.json).
+
+| K=25 | testA IoU / cMAE | s2kin IoU / cMAE | rot pre-TTA testA / s2kin | TTA mean testA / s2kin / s2half | <2° after TTA testA / s2kin / s2half |
+|---|---|---|---|---|---|
+| Labeled only | 0.909 / 0.084 | 0.845 / 0.140 | 5.66 / 18.95 | 0.85 / 8.44 / 4.40 | 0.964 / 0.788 / 0.882 |
+| Blender | 0.910 / 0.082 | 0.851 / 0.142 | 4.63 / 11.21 | 0.92 / 5.15 / 2.48 | 0.968 / 0.841 / 0.918 |
+| GAN (gank) | 0.919 / **0.065** | 0.858 / 0.129 | 4.91 / 10.87 | 0.94 / **4.50** / **2.34** | 0.972 / **0.862** / **0.930** |
+| AlignTac gated (rfg) | 0.919 / 0.077 | 0.859 / 0.131 | **3.18** / 13.24 | 0.77 / 5.34 / 3.95 | 0.972 / 0.853 / 0.892 |
+| rfsim (ungated + PBR) | 0.911 / 0.084 | 0.851 / 0.135 | 3.36 / 10.97 | 0.69 / 5.84 / 2.79 | 0.972 / 0.844 / 0.913 |
+| rfgsim (gated + PBR) | 0.922 / 0.079 | 0.862 / 0.129 | 3.35 / 10.90 | **0.66** / 5.82 / 2.82 | **0.974** / 0.840 / 0.912 |
+| **rfgls (gated + learned synth)** | **0.923** / 0.073 | **0.863** / **0.127** | 3.52 / **10.50** | 0.87 / 4.95 / 2.54 | **0.974** / 0.853 / 0.909 |
+
+<2° before TTA (testA / s2kin / s2half): rfgls 0.521 / 0.233 / 0.245, GAN 0.392 / 0.230 / 0.246, rfg 0.540 / 0.170 / 0.208.
+
+K = 10 (rfgls 2 seeds, seed2 training): testA 0.913 / 0.099 (GAN 0.911 / 0.079, rfg 0.902 / 0.105), s2kin IoU 0.867 (best; GAN 0.856);
+pre-TTA rot testA 4.25 / s2kin 13.40 (rfg 4.42 / 19.57, GAN 5.76 / 11.27); TTA mean s2kin 6.05 / s2half 2.82 (GAN 6.13 / 3.13);
+<2° after TTA testA / s2kin / s2half 0.948 / 0.776 / 0.864 (GAN 0.936 / 0.797 / 0.879; Blender 0.952 / 0.795 / 0.852; rfg 0.939 / 0.694 / 0.777).
+
+Reading:
+- Adding synthetic frames to the gated labels removes the session-2 zero-shot gap of rfg (s2kin pre-TTA 13.24 -> 10.50 learned / 10.90 PBR)
+  and keeps the session-1 pose gain; the learned renderer (already trained by AlignTac, no extra cost) is the better source.
+- rfgls is the best single recipe before TTA: best IoU on both sessions, best s2kin cMAE, best s2kin pre-TTA rotation, testA pre-TTA <2°
+  0.52 vs GAN 0.39.
+- After TTA the session-2 numbers tie or trail the GAN baseline by 1–2 points (<2° s2kin 0.853 vs 0.862, s2half 0.909 vs 0.930);
+  session 1 is saturated (0.97 for all).  At K = 10 rfgls closes most of rfg's gap (s2kin <2° 0.694 -> 0.776) but stays below GAN/Blender.
+- rfgsim = rfsim on pose (gating does not change pose with PBR sim); gating helps dense (IoU 0.911 -> 0.922).
