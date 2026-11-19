@@ -1463,3 +1463,42 @@ Reading:
 - After TTA the session-2 numbers tie or trail the GAN baseline by 1–2 points (<2° s2kin 0.853 vs 0.862, s2half 0.909 vs 0.930);
   session 1 is saturated (0.97 for all).  At K = 10 rfgls closes most of rfg's gap (s2kin <2° 0.694 -> 0.776) but stays below GAN/Blender.
 - rfgsim = rfsim on pose (gating does not change pose with PBR sim); gating helps dense (IoU 0.911 -> 0.922).
+
+## D36. Round-3 students done (2026-11-19 22:30): optimization labels, semi-supervised baselines, gate ablation, unlabeled quantity, LOO-3
+
+K = 25, mean over 3 seeds unless (1). testA IoU / cMAE (best_depth), rot best_pose testA / s2kin, s2kin <2° after TTA.
+
+| Student | testA IoU / cMAE | rot testA / s2kin | s2kin <2° TTA |
+|---|---|---|---|
+| Labeled only | 0.909 / 0.084 | 5.66 / 18.95 | 0.788 |
+| Self-training (teacher labels) | 0.767 / 0.096 | 7.69 / 22.96 | – |
+| Mean teacher | 0.913 / 0.088 | 5.74 / 18.23 | 0.795 |
+| ICP labels | 0.595 / 0.144 | 3.94 / 15.59 | 0.824 |
+| Grid-search labels | 0.841 / 0.132 | 3.55 / 14.44 | 0.809 |
+| Gradient-descent labels | 0.900 / 0.117 | 3.47 / 13.37 | 0.834 |
+| Learned aligner, ungated (rf) | 0.913 / 0.085 | 3.12 / 13.40 | – |
+| gated, random 50 % (rfgrand) | 0.913 / 0.082 | 3.16 / 13.32 | 0.854 |
+| gated, render error (rfg) | 0.919 / 0.077 | 3.18 / 13.24 | 0.853 |
+| gated, oracle (rfgora, 1) | 0.924 / 0.072 | 3.13 / 13.11 | 0.848 |
+| rfg, 25 % of pool (rfg_u25) | 0.916 / 0.080 | 3.71 / 13.98 | 0.835 |
+| rfg, 50 % of pool (rfg_u50) | 0.918 / 0.078 | 3.39 / 13.41 | 0.839 |
+| self-training 25 % / 50 % (1) | 0.795 / 0.094, 0.780 / 0.097 | 6.03 / 19.69, 6.71 / 19.98 | 0.775, 0.764 |
+
+- Learned aligner beats all optimization-based fits on dense and pose (GD closest on pose, worse dense); the ordering matches the
+  label-quality table of D32.  Standard semi-supervised baselines do not help: self-training hurts, mean teacher = Labeled only.
+- Render-error gate sits between random and oracle on dense (IoU 0.913 / 0.919 / 0.924, cMAE 0.082 / 0.077 / 0.072, about half of
+  the oracle gain); pose is unaffected by which half is kept.
+- More unlabeled presses help pose monotonically (testA rot 3.71 -> 3.39 -> 3.18), dense is flat.
+
+LOO-3 (3 objects never touched with labels; 635 test presses, real_loo3_kin_test), best_pose checkpoint:
+
+| Student | IoU / cMAE / normal | rot / rot calib / trans |
+|---|---|---|
+| Labeled only (9 objects) | 0.888 / 0.108 / 11.7 | 74.8 / 21.1 / 0.212 |
+| Blender (mesh renders of all 12) | 0.890 / 0.112 / 11.7 | 4.74 / 4.53 / 0.105 |
+| AlignTac, aligned + gated labels on the held-out pool | 0.843 / 0.128 / 12.9 | **3.06** / 2.95 / **0.098** |
+| Oracle (true labels on the pool, 1 seed) | 0.933 / 0.045 / 5.4 | 2.96 / 2.92 / 0.067 |
+
+- From the mesh only, AlignTac reaches oracle-level rotation on new objects (3.06 vs 2.96) and beats Blender (4.74), but its dense
+  output on those objects is worse than Blender's (IoU 0.843 vs 0.890): the aligned labels of unseen objects are poor in depth
+  (cMAE 0.175, D32).  A pose-only use of the held-out labels (dense from labeled frames + Blender) is the obvious fix; not run.
