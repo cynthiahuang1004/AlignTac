@@ -1502,3 +1502,25 @@ LOO-3 (3 objects never touched with labels; 635 test presses, real_loo3_kin_test
 - From the mesh only, AlignTac reaches oracle-level rotation on new objects (3.06 vs 2.96) and beats Blender (4.74), but its dense
   output on those objects is worse than Blender's (IoU 0.843 vs 0.890): the aligned labels of unseen objects are poor in depth
   (cMAE 0.175, D32).  A pose-only use of the held-out labels (dense from labeled frames + Blender) is the obvious fix; not run.
+
+## D37. rfgls at K = 100 (3 seeds) and K = 10 (3rd seed) done (2026-11-20 00:15)
+
+K = 100, mean over 3 seeds; columns as D35 (+ s2test 904 presses).
+
+| K=100 | testA IoU / cMAE | s2kin IoU | rot pre-TTA testA / s2kin | <2° after TTA testA / s2kin / s2half / s2test |
+|---|---|---|---|---|
+| Labeled only | 0.927 / 0.055 | 0.849 | 3.21 / 15.17 | **0.994** / 0.878 / 0.906 / 0.878 |
+| Blender | 0.928 / 0.055 | 0.858 | 3.62 / 11.66 | 0.982 / 0.851 / 0.909 / 0.874 |
+| GAN (gank) | 0.932 / **0.047** | 0.859 | 3.74 / 11.73 | 0.989 / 0.855 / 0.912 / 0.868 |
+| AlignTac gated (rfg) | 0.931 / 0.054 | 0.855 | **2.81** / 12.98 | 0.993 / **0.892** / 0.932 / **0.899** |
+| rfgls | **0.933** / 0.052 | 0.859 | 3.33 / **10.84** | 0.987 / 0.874 / **0.940** / 0.893 |
+
+K = 10 rfgls, 3 seeds: testA 0.912 / 0.099, s2kin IoU 0.864, rot 4.24 / 13.55; <2° after TTA testA / s2kin / s2half / s2test
+0.950 / 0.771 / 0.861 / 0.805 (GAN 0.936 / 0.797 / 0.879 / 0.835; Blender 0.952 / 0.795 / 0.852 / 0.827; rfg 0.939 / 0.694 / 0.777 / 0.731).
+
+Reading:
+- K = 100: both AlignTac rows beat the GAN and Blender baselines on session 2 after TTA (s2kin 0.874–0.892 vs 0.851–0.855, s2half
+  0.932–0.940 vs 0.909–0.912); rfgls has the best zero-shot session-2 rotation (10.84) and best s2half; rfg is better on s2kin / s2test
+  after TTA and on session-1 rotation.  Session 1 after TTA is saturated (0.98–0.99, Labeled only highest).
+- rfgls vs rfg across K: rfgls is much better at K = 10 (s2kin <2° 0.771 vs 0.694), slightly better at K = 25, mixed at K = 100;
+  it is the more uniform row.  vs GAN: behind at K = 10, tie at K = 25, ahead at K = 100 on session 2 after TTA.
