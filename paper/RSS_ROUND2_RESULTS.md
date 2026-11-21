@@ -1549,3 +1549,16 @@ Sensor B so far (TTA mean rot, <2° from D33): AlignTac gated (maplnrg_m) best m
 3.04 / 2.28 / 1.70 / 1.50).  To keep one method row for both sensors, queued `S_k{25,10,50,100}_maplnrgls_m` x 3 = maplnrg_m + the
 GAN baseline's learned-renderer frames (sim section identical to gan40m: samples_g40m_k<K>, 363 / session), eval sb + sensor-B TTA
 (variant added to rss2_ttr_all.sh, loop restarted).
+
+## D39. Review of D35-D38 and round-4 follow-ups (queued 2026-11-21 19:10; rss2_kin_round4.sh)
+
+Weak spots: (1) K = 10, AlignTac trails GAN / Blender on session 2 after TTA (0.771 vs 0.797); (2) contact-depth cMAE, GAN best at every
+K (K = 25 0.065 vs rfgls 0.073); (3) session 1 after TTA is saturated (0.97-0.99 for all methods), so session 2 carries the comparison.
+Localization (rss2_kin_localize.json): starting the aligner from the student's prediction (head+align) beats global search + align
+(testA K = 25 rfg rot 0.77 vs 47.8 mean, success <2°/0.5 mm 0.84 vs 0.83; s2half 3.95 vs 36.1) — the global search fails on the
+symmetric objects, so the learned student is what puts the aligner in its basin.
+Queued:
+- `kin_k<K>_rfglspo` x 3, K = 25 / 10 / 50 / 100: rfgls with the pseudo-labels on pose only (dense = labeled + learned-renderer
+  frames).  Target (2): GAN cMAE with AlignTac pose.
+- `r2labels_k{10,25}` -> `kin_k{10,25}_r2gls` x 3: second labeling round with the rfgls student as teacher (round-1 teacher was
+  Labeled only).  Target (1).  The label-quality lines of both rounds go to outputs/rss_logs/rss2_kin_round4.log.
