@@ -1524,3 +1524,28 @@ Reading:
   after TTA and on session-1 rotation.  Session 1 after TTA is saturated (0.98–0.99, Labeled only highest).
 - rfgls vs rfg across K: rfgls is much better at K = 10 (s2kin <2° 0.771 vs 0.694), slightly better at K = 25, mixed at K = 100;
   it is the more uniform row.  vs GAN: behind at K = 10, tie at K = 25, ahead at K = 100 on session 2 after TTA.
+
+## D38. K = 50 rfgls / GAN / rfg and LOO-3 pose-only done; sensor-B rfgls queued (2026-11-21 19:00)
+
+K = 50, 3 seeds:
+
+| K=50 | testA IoU / cMAE | s2kin IoU | rot pre-TTA testA / s2kin | <2° after TTA testA / s2kin / s2half / s2test |
+|---|---|---|---|---|
+| Labeled only | 0.919 / 0.068 | 0.851 | 4.41 / 16.94 | 0.989 / 0.815 / 0.866 / 0.824 |
+| Blender | 0.919 / 0.068 | 0.857 | 4.21 / 11.90 | 0.985 / 0.833 / 0.895 / 0.867 |
+| GAN (gank) | 0.925 / **0.056** | 0.857 | 4.44 / 12.58 | 0.983 / 0.842 / 0.899 / 0.869 |
+| AlignTac gated (rfg) | 0.927 / 0.065 | 0.860 | **3.02** / 13.93 | **0.997** / **0.856** / 0.909 / 0.868 |
+| rfgls | **0.931** / 0.061 | **0.862** | 3.44 / **11.31** | 0.986 / **0.856** / **0.911** / **0.874** |
+
+rfgls vs GAN on session 2 after TTA, by K: K = 10 behind (0.771 vs 0.797), K = 25 tie (0.853 vs 0.862), K = 50 ahead (0.856 vs 0.842),
+K = 100 ahead (0.874 vs 0.855).  rfgls has the best zero-shot session-2 rotation and the best IoU at K = 25 / 50 / 100.
+
+LOO-3 pose-only (kinloo3_algpo, held-out pool labels train pose only), best_pose, 3 seeds:
+IoU / cMAE / normal 0.889 / 0.113 / 11.7 (= Blender 0.890 / 0.112 / 11.7; gated dense version 0.843 / 0.128 / 12.9),
+rot / trans 3.08 / 0.097 (gated 3.06 / 0.098, Blender 4.74 / 0.105, oracle 2.96 / 0.067).  The pose gain on new objects is kept and
+the dense cost is gone.
+
+Sensor B so far (TTA mean rot, <2° from D33): AlignTac gated (maplnrg_m) best mean rot at every K (2.51 / 1.80 / 1.58 / 1.49 vs GAN
+3.04 / 2.28 / 1.70 / 1.50).  To keep one method row for both sensors, queued `S_k{25,10,50,100}_maplnrgls_m` x 3 = maplnrg_m + the
+GAN baseline's learned-renderer frames (sim section identical to gan40m: samples_g40m_k<K>, 363 / session), eval sb + sensor-B TTA
+(variant added to rss2_ttr_all.sh, loop restarted).

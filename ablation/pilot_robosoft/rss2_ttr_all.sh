@@ -31,7 +31,7 @@ while [ ! -f $L/rss2_ttr_all.stop ]; do
     done; fi
   # ---- sensor B ----
   for K in 10 25 50 100; do A=outputs/aligner_S_k${K}_m/aligner.pt; R=""
-    for pv in pilot_:realonly_m pilot_:maplnr_m rss2_:maplnrpo_m rss2_:maplnrg_m rss2_:maplnrg75_m rss2_:realonly_m13 rss2_:blender_m rss2_:gan40m rss2_:semipm_m; do
+    for pv in pilot_:realonly_m pilot_:maplnr_m rss2_:maplnrpo_m rss2_:maplnrg_m rss2_:maplnrgls_m rss2_:maplnrg75_m rss2_:realonly_m13 rss2_:blender_m rss2_:gan40m rss2_:semipm_m; do
       pre=${pv%%:*}; v=${pv#*:}; [ -f $P/data_S_k${K}_$v.yaml ] || continue
       for sd in "" _seed1 _seed2; do r=S_k${K}_$v$sd; done_run $pre$r || continue; has $JB $pre$r/sensorB_mesh_ttr || R="$R $r:$pre:$A"; done; done
     [ -n "$R" ] || continue; gpu
