@@ -1562,3 +1562,46 @@ Queued:
   frames).  Target (2): GAN cMAE with AlignTac pose.
 - `r2labels_k{10,25}` -> `kin_k{10,25}_r2gls` x 3: second labeling round with the rfgls student as teacher (round-1 teacher was
   Labeled only).  Target (1).  The label-quality lines of both rounds go to outputs/rss_logs/rss2_kin_round4.log.
+
+## D40. Controlled drift on the corrected labels, rfglspo K = 25, sensor-B rfgls (2026-11-22; rss2_kin_drift.sh)
+
+**Label grid** (`rss2_kin_drift_s1_k25.json`; K = 25 corrected-label aligner, 3,367 pool frames, every 3rd frame for the grid). Stale = mesh at
+the drifted pose; aligner = started from the drifted pose (R = 0 column).
+
+| T (mm) | stale IoU R = 0 / 2 / 5 / 10° | aligner IoU / cMAE / rot / trans |
+|---|---|---|
+| 0 | 0.95 / 0.81 / 0.62 / 0.38 | 0.907 / 0.09 / 0.39 / 0.10 |
+| 0.25 | 0.84 / 0.80 / 0.63 / 0.39 | 0.907 / 0.09 / 0.39 / 0.11 |
+| 0.5 | 0.74 / 0.74 / 0.62 / 0.40 | 0.907 / 0.09 / 0.39 / 0.13 |
+| 1 | 0.56 / 0.58 / 0.55 / 0.40 | 0.907 / 0.09 / 0.39 / 0.15 |
+| 2 | 0.31 / 0.32 / 0.34 / 0.33 | 0.906 / 0.09 / 0.39 / 0.20 |
+| 4 | 0.14 / 0.14 / 0.15 / 0.17 | 0.906 / 0.09 / 0.39 / 0.31 |
+
+Stale label curve is the same as old-label D1 (1 mm: 0.95 → 0.56, −41 %). The corrected-label aligner sits much higher than the old one
+(0.907 vs 0.725) and is flat to 4 mm, so the crossover moved from ≈ 0.5 mm (D1) to below 0.25 mm (stale 0.84 at 0.25 mm; any 2° rotation
+offset alone already gives 0.81).
+
+**Students** (`kin_k25_dr<T>_{stale,al}`, = `data_kin_k25_rf.yaml` with the drifted root, R = 2°, 3 seeds; testA dense at best_depth,
+rot at best_pose; dr30_al still running at writing).
+
+| T (mm) | stale: IoU / cMAE / rot | aligner: IoU / cMAE / rot |
+|---|---|---|
+| 0.5 | 0.800 / 0.183 / 3.33 | 0.918 / 0.078 / 2.85 |
+| 1 | 0.640 / 0.283 / 3.37 | 0.919 / 0.078 / 2.85 |
+| 2 | 0.468 / 0.443 / 3.35 | 0.918 / 0.079 / 2.84 |
+| 3 | 0.382 / 0.491 / 3.37 (2 seeds) | running |
+
+References: Labeled only 0.909 / 0.084 / 5.65; rf (aligner from the teacher) 0.913 / 0.085 / 3.12; rfg 0.919 / 0.077 / 3.18.
+Reading: on the corrected labels the stale students are worse than Labeled only already at 0.5 mm (IoU 0.800 vs 0.909, cMAE 2.2×), while
+the aligner students are flat (0.918–0.919 / 0.078–0.079) and equal to the gated main row. No crossover in the tested range.
+
+**rfglspo K = 25** (pseudo-labels on pose only, dense from labeled + learned-renderer frames; 3 seeds): testA IoU 0.920, cMAE 0.064 (rfgls
+0.073, GAN 0.065), rot 3.50; S2 pre-TTA 10.41; S2 <2° after TTA 0.860 (rfgls 0.853, GAN 0.862), s2half 0.919 (rfgls 0.909, GAN 0.930).
+GAN-level contact depth with AlignTac pose: the goal of D39 is met at K = 25. K = 10/50/100 running.
+
+**Sensor B rfgls** (`S_k<K>_maplnrgls_m`, 3 seeds): the learned-renderer frames do not help on sensor B; dense slightly worse than gated
+at every K (cMAE 0.130 / 0.089 / 0.064 / 0.057 vs 0.127 / 0.081 / 0.061 / 0.055 for K = 10 / 25 / 50 / 100), TTA success equal (0.913 vs
+0.914). Sensor-B AlignTac row stays the gated model (`maplnrg_m`).
+
+**Round-2 labels** (`rss2_kin_round4.log`): K = 10 teacher rot 9.88 → 4.75°, aligned label rot 3.05 → 2.12°, IoU 0.841 → 0.870; K = 25 label rot
+0.95 → 0.81°, IoU 0.897 → 0.901. r2gls students queued after rfglspo.
