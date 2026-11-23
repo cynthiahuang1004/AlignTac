@@ -1582,14 +1582,14 @@ Stale label curve is the same as old-label D1 (1 mm: 0.95 → 0.56, −41 %). Th
 offset alone already gives 0.81).
 
 **Students** (`kin_k25_dr<T>_{stale,al}`, = `data_kin_k25_rf.yaml` with the drifted root, R = 2°, 3 seeds; testA dense at best_depth,
-rot at best_pose; dr30_al still running at writing).
+rot at best_pose; 3 mm completed 2026-11-23).
 
 | T (mm) | stale: IoU / cMAE / rot | aligner: IoU / cMAE / rot |
 |---|---|---|
 | 0.5 | 0.800 / 0.183 / 3.33 | 0.918 / 0.078 / 2.85 |
 | 1 | 0.640 / 0.283 / 3.37 | 0.919 / 0.078 / 2.85 |
 | 2 | 0.468 / 0.443 / 3.35 | 0.918 / 0.079 / 2.84 |
-| 3 | 0.382 / 0.491 / 3.37 (2 seeds) | running |
+| 3 | 0.380 / 0.501 / 3.39 | 0.918 / 0.078 / 2.85 |
 
 References: Labeled only 0.909 / 0.084 / 5.65; rf (aligner from the teacher) 0.913 / 0.085 / 3.12; rfg 0.919 / 0.077 / 3.18.
 Reading: on the corrected labels the stale students are worse than Labeled only already at 0.5 mm (IoU 0.800 vs 0.909, cMAE 2.2×), while
