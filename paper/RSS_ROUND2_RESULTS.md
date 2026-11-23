@@ -1605,3 +1605,23 @@ at every K (cMAE 0.130 / 0.089 / 0.064 / 0.057 vs 0.127 / 0.081 / 0.061 / 0.055 
 
 **Round-2 labels** (`rss2_kin_round4.log`): K = 10 teacher rot 9.88 → 4.75°, aligned label rot 3.05 → 2.12°, IoU 0.841 → 0.870; K = 25 label rot
 0.95 → 0.81°, IoU 0.897 → 0.901. r2gls students queued after rfglspo.
+
+## D41. Round 4 complete: rfglspo K = 10-100, round-2 labels (r2gls K = 10 / 25) (2026-11-23 20:00; all 3 seeds, queue empty)
+
+Sensor A, session 1 (testA; IoU / cMAE at best_depth, rot at best_pose) and session 2 (s2kin, rotation < 2° after TTA):
+
+| K | GAN | rfgls | rfglspo | r2gls |
+|---|---|---|---|---|
+| 10 | 0.911 / 0.079 / 5.76 ; 0.797 | 0.912 / 0.099 / 4.24 ; 0.771 | 0.914 / 0.076 / 4.26 ; 0.761 | 0.910 / 0.095 / 3.92 ; 0.776 |
+| 25 | 0.919 / 0.065 / 4.91 ; 0.862 | 0.923 / 0.073 / 3.52 ; 0.853 | 0.920 / 0.064 / 3.50 ; 0.860 | 0.922 / 0.072 / 3.50 ; 0.860 |
+| 50 | 0.925 / 0.056 / 4.44 ; 0.842 | 0.931 / 0.061 / 3.44 ; 0.856 | 0.927 / 0.055 / 3.45 ; 0.861 | - |
+| 100 | 0.932 / 0.047 / 3.74 ; 0.855 | 0.933 / 0.052 / 3.33 ; 0.874 | 0.931 / 0.048 / 3.34 ; 0.867 | - |
+
+References at K = 100: rfg 0.931 / 0.054 / 2.81 ; 0.892, Labeled only 0.927 / 0.055 / 3.21 ; 0.878.
+
+Reading: (1) rfglspo matches GAN contact depth at every K (|ΔcMAE| ≤ 0.003) and has lower session-1 rotation error at every K (−0.4 to
+−1.5°); on session 2 after TTA it is +0.019 / +0.012 at K = 50 / 100, −0.002 at K = 25 and −0.036 at K = 10. rfgls keeps the highest IoU
+but its cMAE is 0.005-0.023 above GAN. (2) Round-2 labels improve the K = 10 labels (D40) but the students only marginally: session-1 rot
+4.24 → 3.92, session-2 success 0.771 → 0.776 vs GAN 0.797. The K = 10 session-2 gap is not closed; it stays a stated limitation.
+(3) After TTA at K = 100, the gated model without synthetic frames (rfg, 0.892) and even Labeled only (0.878) are above rfgls / rfglspo on
+s2kin: with 100 labels per object TTA dominates and the training recipe matters little.
