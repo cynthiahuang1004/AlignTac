@@ -1625,3 +1625,23 @@ but its cMAE is 0.005-0.023 above GAN. (2) Round-2 labels improve the K = 10 lab
 4.24 → 3.92, session-2 success 0.771 → 0.776 vs GAN 0.797. The K = 10 session-2 gap is not closed; it stays a stated limitation.
 (3) After TTA at K = 100, the gated model without synthetic frames (rfg, 0.892) and even Labeled only (0.878) are above rfgls / rfglspo on
 s2kin: with 100 labels per object TTA dominates and the training recipe matters little.
+
+## D42. Session-2 adaptation with the main recipe: kin_k25_rfgls_s2 (2026-11-26; 3 seeds)
+
+Same session-2 pseudo-label root as rfg_s2 (real_merge_kin_k25_rfg_s2, no recalibration) + learned-renderer frames (= rfgls recipe).
+Test: session-2 test presses only (s2half, 464 touches, never trained on). GAN / rfgls / rfglspo s2half dense evaluated now (same script).
+
+| Model | IoU | cMAE | rot mean (pre-TTA) | rot median (pre-TTA) | < 2° pre-TTA | < 2° after TTA | mean after TTA |
+|---|---|---|---|---|---|---|---|
+| Labeled only | 0.878 | 0.124 | 15.34 | 12.65 | 0.058 | 0.882 | 4.40 |
+| GAN | 0.888 | 0.117 | 9.11 | 5.33 | 0.246 | **0.930** | **2.34** |
+| rfg | 0.891 | 0.118 | 10.96 | 7.62 | 0.208 | 0.892 | 3.95 |
+| rfgls | **0.892** | 0.114 | 9.04 | 4.58 | 0.245 | 0.909 | 2.54 |
+| rfg_s2 | 0.880 | 0.117 | **7.59** | **3.01** | **0.399** | 0.923 | 2.88 |
+| rfgls_s2 | 0.887 | **0.112** | 7.88 | 3.33 | 0.395 | 0.916 | 2.97 |
+
+Reading: using the re-placed session's unlabeled touches without recalibration improves the student's own pose (median 4.58 → 3.33°,
+< 2° 0.245 → 0.395, +61 % over GAN's 0.246) and leaves dense unchanged (IoU 0.892 → 0.887, cMAE 0.114 → 0.112). After TTA the gain does
+not survive: 0.916 vs GAN 0.930, mean 2.97 vs 2.34. Synthetic frames add nothing on top of adaptation (rfg_s2 ≈ rfgls_s2).
+Claim supported: "adapts to a re-placed session from unlabeled touches without recalibration (student pose)"; not supported:
+"better than the learned-renderer baseline after TTA".
