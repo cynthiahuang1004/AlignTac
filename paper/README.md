@@ -1,3 +1,5 @@
+**Overleaf 只放 RSS 2027 Stage-1 稿（2026-11-30 起）**：Overleaf 專案只剩 `rss2027.tex` 與其 7 個相依檔（共 8 個檔）（`sync_overleaf.sh` 的 FILES）。RoboSoft 正式版與長版的原始檔仍在本目錄（`main.tex`、`main_long.tex`、`sections*`、`data`），清理前的 Overleaf 完整狀態存於 `overleaf_backups/overleaf-before-rss-cleanup-2026-11-30.zip`，編好的 PDF 存於 `versions/RoboSoft2027_{main,long}_2026-11-30.pdf`。
+
 # RoboSoft 2027 paper — data provenance
 
 **最新語句與論證修訂（2026-10-08）**：修訂六頁稿的 abstract 與所有短版章節，讓句子更易讀、實驗依比較設定／結果／解釋組織，Discussion 以連貫段落提出 insight、限制與 future work。補明不同 teacher、checkpoint 與 translation aggregation，修正 IoU 方向、self-training／synthetic augmentation 的過度概括；細節與實質 before/after 見 [`EDITORIAL_REVIEW.md`](EDITORIAL_REVIEW.md) 最新紀錄。短版仍為 **6 頁**，長版與既有結果圖表不變；本輪尚未推送 Overleaf。
