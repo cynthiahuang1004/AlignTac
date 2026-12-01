@@ -42,8 +42,13 @@ class Aligner(nn.Module):
         m.conv1.weight.data = torch.cat([w, w.mean(1, keepdim=True)], 1)
         m.fc = nn.Linear(m.fc.in_features, 4)
         self.net = m
+        # control (RSS round 2): ALIGNER_BLIND=1 zeroes the tactile image, so the correction can only come from the mesh render
+        # and the distribution of training states. Default off; set it for training AND for every script that applies the aligner.
+        self.blind = os.environ.get("ALIGNER_BLIND") == "1"
 
     def forward(self, img, cand_mm):
+        if self.blind:
+            img = torch.zeros_like(img)
         return self.net(torch.cat([img, (cand_mm / 1000 / DEPTH_SCALE * 2 - 1)[:, None]], 1))
 
 
