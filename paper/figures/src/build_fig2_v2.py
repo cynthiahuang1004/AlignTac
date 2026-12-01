@@ -1,4 +1,4 @@
-"""Fig. 2 v2: add the K-shot renderer R_K (step 1), the confidence gate (step 2) and rendered images (step 3)."""
+"""Fig. 2 v2 (usage, from paper/figures/src: python build_fig2_v2.py ../AlignTac_Fig2.pptx ../AlignTac_Fig2_v2.pptx; assets fig2v2_*.png must be copied to Rk.png, r1_*.png, rend_*.png): add the K-shot renderer R_K (step 1), the confidence gate (step 2) and rendered images (step 3)."""
 import copy, sys
 from pptx import Presentation
 from pptx.util import Inches, Emu
