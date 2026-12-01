@@ -1645,3 +1645,20 @@ Reading: using the re-placed session's unlabeled touches without recalibration i
 not survive: 0.916 vs GAN 0.930, mean 2.97 vs 2.34. Synthetic frames add nothing on top of adaptation (rfg_s2 ≈ rfgls_s2).
 Claim supported: "adapts to a re-placed session from unlabeled touches without recalibration (student pose)"; not supported:
 "better than the learned-renderer baseline after TTA".
+
+
+## D43. Image-blind aligner control (2026-12-01; rss2_kin_blind.sh)
+
+Aligner trained exactly like `outputs/rss2_aligner_kin_k25` (K = 25, 8000 steps, bs-real 64, no synthetic frames) with `ALIGNER_BLIND=1`
+(tactile image zeroed in `Aligner.forward`) -> `outputs/rss2_aligner_kin_k25_blind`; final train loss 0.064 vs 0.017 with the image.
+Labels from the same teacher start (`real_pseudo_kin_k25_alblind`, 3,367 pool frames, `--eval-gt`):
+
+| labels | IoU | cMAE | rot |
+|---|---|---|---|
+| teacher | 0.671 | 0.115 | 5.76 |
+| image-blind aligner | 0.362 | 0.492 | 8.12 |
+| aligner (image) | 0.897 | 0.097 | 0.95 |
+
+Reading: without the image the aligner makes the labels worse than its own start, so the correction is read from the image, not from the
+distribution of training states. Students `kin_k25_alblind` x 3 (= data_kin_k25_rf.yaml with the blind root) queued 12-01 02:03; pending.
+Paper: one sentence in H1 (Sec. V); removed from E2.
