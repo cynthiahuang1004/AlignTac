@@ -1660,5 +1660,15 @@ Labels from the same teacher start (`real_pseudo_kin_k25_alblind`, 3,367 pool fr
 | aligner (image) | 0.897 | 0.097 | 0.95 |
 
 Reading: without the image the aligner makes the labels worse than its own start, so the correction is read from the image, not from the
-distribution of training states. Students `kin_k25_alblind` x 3 (= data_kin_k25_rf.yaml with the blind root) queued 12-01 02:03; pending.
+distribution of training states. Students `kin_k25_alblind` x 3 (= data_kin_k25_rf.yaml with the blind root; done 12-01 06:13;
+dense at best_depth, pose at best_pose, mean ± std of 3 seeds):
+
+| students | testA IoU / cMAE / rot | s2kin IoU / cMAE / rot |
+|---|---|---|
+| Labeled only | 0.909 / 0.084 / 5.66 | 0.845 / 0.140 / 18.95 |
+| image-blind aligner labels | 0.408 ± 0.020 / 0.352 ± 0.014 / 6.79 ± 0.06 | 0.405 ± 0.025 / 0.396 ± 0.004 / 19.55 ± 0.66 |
+| aligner labels (rf) | 0.913 / 0.085 / 3.12 | 0.853 / 0.135 / 13.40 |
+
+Students follow the labels: blind-aligner labels make the student worse than Labeled only on every metric (dense collapses), image labels
+make it better.
 Paper: one sentence in H1 (Sec. V); removed from E2.
