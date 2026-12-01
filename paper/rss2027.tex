@@ -150,15 +150,13 @@ When the setup changes, the new session's unlabeled touches are labeled by the s
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Rot.$\downarrow$ & Rot.\ TTA$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Succ.$\uparrow$ \\
 \midrule
-\rowgroup{10}{Baselines}
 Labeled only      & 0.909 & 0.084 & 5.66 & 18.95 & 8.44 & 0.788 & 0.849 & 0.127 & 0.908 \\
 Self-training     & 0.767 & 0.096 & 7.69 & 22.96 & 10.02 & 0.748 & 0.850 & 0.133 & 0.880 \\
 Mean teacher      & 0.913 & 0.088 & 5.74 & 18.23 & 8.00 & 0.795 & -- & -- & -- \\
 Blender (PBR)     & 0.910 & 0.082 & 4.63 & 11.21 & 5.15 & 0.841 & 0.844 & 0.136 & 0.908 \\
 Learned renderer  & 0.919 & \best{0.065} & 4.91 & 10.87 & \best{4.50} & \best{0.862} & 0.868 & 0.116 & 0.908 \\
 \midrule
-\rowgroup{10}{Ours}
-AlignTac          & \best{0.923} & 0.073 & \best{3.52} & \best{10.50} & 4.95 & 0.853 & \best{0.895} & \best{0.089} & \best{0.913} \\
+AlignTac (Ours)   & \best{0.923} & 0.073 & \best{3.52} & \best{10.50} & 4.95 & 0.853 & \best{0.895} & \best{0.089} & \best{0.913} \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Students trained with $K{=}25$ labeled touches per object.} S1: 530 test touches; S2: all 1,813 touches of the remounted session, none used in training. Rot.: mean rotation error ($^\circ$) of the student alone; Rot.\ TTA: after test-time alignment with AlignTac's aligner (given to every model); Succ.: fraction with rotation error $<2^\circ$ after TTA.}
@@ -249,7 +247,7 @@ Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Succ.$\uparrow$ &
 \midrule
 Labeled only       & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
 Learned renderer   & 0.888 & 0.117 & 5.33 & 0.246 & \best{0.930} \\
-AlignTac           & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
+AlignTac (Ours)    & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
 \quad + adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & 0.916 \\
 \bottomrule
 \end{tabular}
@@ -274,7 +272,7 @@ $K$ & 10 & 25 & 50 & 100 & 10 & 25 & 50 & 100 \\
 Labeled only     & 0.596 & 0.788 & 0.815 & \best{0.878} & 0.181 & 0.127 & 0.086 & 0.067 \\
 Blender (PBR)    & 0.795 & 0.841 & 0.833 & 0.851 & 0.190 & 0.136 & 0.081 & 0.059 \\
 Learned renderer & \best{0.797} & \best{0.862} & 0.842 & 0.855 & 0.174 & 0.116 & 0.075 & 0.058 \\
-AlignTac         & 0.771 & 0.853 & \best{0.856} & 0.874 & \best{0.130} & \best{0.089} & \best{0.064} & \best{0.057} \\
+AlignTac (Ours)  & 0.771 & 0.853 & \best{0.856} & 0.874 & \best{0.130} & \best{0.089} & \best{0.064} & \best{0.057} \\
 \bottomrule
 \end{tabular}
 \caption{\textbf{Effect of the label budget $K$} (labeled touches per object). Left: sensor-A S2 success after TTA. Right: sensor-B cMAE (mm).}
