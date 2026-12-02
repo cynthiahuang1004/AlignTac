@@ -1672,3 +1672,18 @@ dense at best_depth, pose at best_pose, mean ± std of 3 seeds):
 Students follow the labels: blind-aligner labels make the student worse than Labeled only on every metric (dense collapses), image labels
 make it better.
 Paper: one sentence in H1 (Sec. V); removed from E2.
+
+
+## D44. Sensor-B mean teacher and all-label oracle seeds (2026-12-02)
+
+**Sensor-B mean teacher** `S_k25_mt_w1_m` x 3 (= `data_S_k25_semipm_m.yaml` with oversample 2, `train_pilot_e50_pm_mt_w1{,_seed1,_seed2}.yaml`
+= e50 schedule + the sensor-A mean-teacher block, w = 1). Dense at best_depth (`sensorB_results.json`), TTA with `outputs/aligner_S_k25_m`
+(`rss2_sensorB_ttr_mt.json`, separate file from the loop's `rss2_sensorB_ttr.json`):
+IoU 0.831 / cMAE 0.191 (seeds 0.253 / 0.154 / 0.164) / <2 deg after TTA 0.908 (0.908 / 0.908 / 0.909); pre-TTA rot 10.43-10.57.
+Below Labeled only on dense (0.849 / 0.127), equal on TTA success; AlignTac (rfgls / maplnrgls_m) 0.895 / 0.089 / 0.913 stays best. Paper: Table I
+sensor-B cells of Mean teacher filled (were --).
+
+**All-label oracle** `kin_all_oracle_seed{1,2}` (3,667 S1 labels; seed 0 from 11-13): testA 0.934 / 0.041 / 2.76 and 0.937 / 0.043 / 2.74;
+s2kin 0.856 / 0.131 / 12.71 and 0.857 / 0.132 / 13.25. Three-seed s2kin mean 0.856 / 0.131 / 12.87 vs AlignTac rfgls 0.863 / 0.127 / 10.50
+(seeds 0.863 / 0.863 / 0.863): AlignTac with 25 labels per object beats the all-label model on S2 in every seed. Paper: Label Efficiency now
+cites three seeds (was 1 seed: 0.855 / 0.130 / 12.65).

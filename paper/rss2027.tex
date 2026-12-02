@@ -152,7 +152,7 @@ Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Rot.$\downarrow$ 
 \midrule
 Labeled only      & 0.909 & 0.084 & 5.66 & 18.95 & 8.44 & 0.788 & 0.849 & 0.127 & 0.908 \\
 Self-training     & 0.767 & 0.096 & 7.69 & 22.96 & 10.02 & 0.748 & 0.850 & 0.133 & 0.880 \\
-Mean teacher      & 0.913 & 0.088 & 5.74 & 18.23 & 8.00 & 0.795 & -- & -- & -- \\
+Mean teacher      & 0.913 & 0.088 & 5.74 & 18.23 & 8.00 & 0.795 & 0.831 & 0.191 & 0.908 \\
 Blender (PBR)     & 0.910 & 0.082 & 4.63 & 11.21 & 5.15 & 0.841 & 0.844 & 0.136 & 0.908 \\
 Learned renderer  & 0.919 & \best{0.065} & 4.91 & 10.87 & \best{4.50} & \best{0.862} & 0.868 & 0.116 & 0.908 \\
 \midrule
@@ -282,7 +282,7 @@ AlignTac (Ours)  & 0.771 & 0.853 & \best{0.856} & 0.874 & \best{0.130} & \best{0
 On sensor B (Table~\ref{tab:kshot}), AlignTac achieves the lowest contact-depth error of all methods at every $K$, and its margin grows as labels become scarce (25\% below the learned renderer at $K{=}10$). On sensor A's remounted session, it has the highest success at $K{=}50$.
 
 \subsection{Label Efficiency and Cost}
-With 25 labels per object (8\% of the 3,667 labeled touches of S1), AlignTac outperforms a model trained on all of them on the remounted session (1 seed): contact IoU 0.863 vs.\ 0.855, cMAE 0.127 vs.\ 0.130\,mm and rotation error 10.50$^\circ$ vs.\ 12.65$^\circ$. A likely reason is that calibrated labels describe the session in which they were recorded, whereas aligned labels on many unlabeled touches, together with the rendered images, cover more of the variation that a remount introduces. On S1, the aligned labels give the rotation error of Labeled only with four times as many labels (3.12$^\circ$ vs.\ 3.15$^\circ$ at $K{=}100$). The cost is small: the aligner trains in about 20\,min and labels the 3,367-touch pool in about 3\,min on one GPU, with no operator time for recalibration.
+With 25 labels per object (8\% of the 3,667 labeled touches of S1), AlignTac outperforms a model trained on all of them on the remounted session: contact IoU 0.863 vs.\ 0.856, cMAE 0.127 vs.\ 0.131\,mm and rotation error 10.50$^\circ$ vs.\ 12.87$^\circ$ (three seeds each). A likely reason is that calibrated labels describe the session in which they were recorded, whereas aligned labels on many unlabeled touches, together with the rendered images, cover more of the variation that a remount introduces. On S1, the aligned labels give the rotation error of Labeled only with four times as many labels (3.12$^\circ$ vs.\ 3.15$^\circ$ at $K{=}100$). The cost is small: the aligner trains in about 20\,min and labels the 3,367-touch pool in about 3\,min on one GPU, with no operator time for recalibration.
 
 \subsection{H4: Objects Known Only by Their Mesh}
 Three objects are held out from all labels (635 test touches); their unlabeled touches are labeled by an aligner trained on the other nine objects, and their aligned labels supervise pose only. Labeled only cannot localize them (74.8$^\circ$). AlignTac outperforms Blender renders (3.08$^\circ$ vs.\ 4.74$^\circ$) and comes within 0.12$^\circ$ of training on their true labels (2.96$^\circ$, 1 seed).
