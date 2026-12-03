@@ -1687,3 +1687,17 @@ sensor-B cells of Mean teacher filled (were --).
 s2kin 0.856 / 0.131 / 12.71 and 0.857 / 0.132 / 13.25. Three-seed s2kin mean 0.856 / 0.131 / 12.87 vs AlignTac rfgls 0.863 / 0.127 / 10.50
 (seeds 0.863 / 0.863 / 0.863): AlignTac with 25 labels per object beats the all-label model on S2 in every seed. Paper: Label Efficiency now
 cites three seeds (was 1 seed: 0.855 / 0.130 / 12.65).
+
+## D45. Calibration offset beyond 3 mm (2026-12-03; user: how much offset can AlignTac tolerate)
+
+Label grid, same protocol as D40 (`rss2_drift_s1.py --trans 3,4,5,6,8,10 --rot 2 --student-levels 5,10`, K = 25 corrected-label aligner,
+every 3rd pool frame; `ablation/pilot_robosoft/rss2_kin_drift_wide_s1_k25.json`, fits in `outputs/rss2_fits/kin_s1_k25_drift_wide`).
+
+| T (mm), R = 2° | 3 | 4 | 5 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|
+| stale IoU | 0.196 | 0.144 | 0.117 | 0.100 | 0.078 | 0.066 |
+| aligner IoU / cMAE | 0.906 / 0.090 | 0.906 / 0.090 | 0.904 / 0.092 | 0.867 / 0.114 | 0.605 / 0.297 | 0.346 / 0.493 |
+| aligner rot (°) / trans (mm) | 0.39 / 0.25 | 0.39 / 0.31 | 0.45 / 0.38 | 1.20 / 0.58 | 6.02 / 2.33 | 10.29 / 4.64 |
+
+Flat to 5 mm (> 3x the 1.5 mm training perturbation), degrades at 6 mm, fails at 8-10 mm. Paper H3 updated. Students at 5 and 10 mm
+(stale / al, 3 seeds each) queued by `rss2_kin_drift_wide.sh` (roots `real_pseudo_kin_k25_dr{50,100}_{al,stale}`), ~4.5 h per student.

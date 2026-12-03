@@ -26,7 +26,7 @@ a.text(1.3, 0.755, "stale-calibration\nlabels", color=INK, fontsize=6.5, va="top
 a.set_xlim(0.3, 3.15); a.set_ylim(0.32, 1.0)
 a.set_xticks(off); a.set_xticklabels(["0.5", "1", "2", "3"])
 a.set_xlabel("calibration offset (mm)", labelpad=1); a.set_ylabel("student contact IoU $\\uparrow$", labelpad=1)
-a.set_title("(a) stale calibration", fontsize=7, pad=6)
+a.set_title("(a) robustness to calibration error", fontsize=7, pad=6)
 
 # (b) label budget, sensor B, cMAE (mm), 3 seeds
 K = [10, 25, 50, 100]
@@ -40,7 +40,7 @@ for name, y, c, m, ls in series:
 b.set_xscale("log"); b.set_xticks(K); b.set_xticklabels([str(k) for k in K]); b.minorticks_off()
 b.set_xlim(8.5, 118); b.set_ylim(0.045, 0.2)
 b.set_xlabel("labeled touches per object $K$", labelpad=1); b.set_ylabel("sensor-B cMAE (mm) $\\downarrow$", labelpad=1)
-b.set_title("(b) label budget", fontsize=7, pad=6)
+b.set_title("(b) label efficiency", fontsize=7, pad=6)
 b.legend(fontsize=5.6, frameon=False, loc="upper right", bbox_to_anchor=(1.08, 0.97), handlelength=1.9, handletextpad=0.5, borderaxespad=0.0, labelspacing=0.25)
 
 for ax in (a, b):
