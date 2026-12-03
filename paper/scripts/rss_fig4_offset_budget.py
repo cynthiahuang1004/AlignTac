@@ -22,7 +22,7 @@ a.text(1.75, 0.893, "Labeled only", color=SOFT, fontsize=6, va="top", ha="center
 a.plot(off, [0.918, 0.919, 0.918, 0.918], color=BLUE, lw=1.4, marker="o", ms=3.2, mec="white", mew=0.5, zorder=3)
 a.plot(off, [0.800, 0.640, 0.468, 0.380], color=YELLOW, lw=1.4, marker="s", ms=3.0, mec="white", mew=0.5, ls=(0, (4, 1.5)), zorder=3)
 a.text(1.75, 0.94, "AlignTac labels", color=INK, fontsize=6.5, va="bottom", ha="center")
-a.text(1.3, 0.79, "stale-calibration\nlabels", color=INK, fontsize=6.5, va="top", ha="left", linespacing=1.0)
+a.text(1.3, 0.755, "stale-calibration\nlabels", color=INK, fontsize=6.5, va="top", ha="left", linespacing=1.0)
 a.set_xlim(0.3, 3.15); a.set_ylim(0.32, 1.0)
 a.set_xticks(off); a.set_xticklabels(["0.5", "1", "2", "3"])
 a.set_xlabel("calibration offset (mm)", labelpad=1); a.set_ylabel("student contact IoU $\\uparrow$", labelpad=1)
