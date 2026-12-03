@@ -1706,3 +1706,16 @@ Dense points (`rss2_kin_drift_dense_s1_k25.json`), aligner IoU / rot: 5.5 mm 0.8
 8.5 0.525 / 7.48°, 9 0.458 / 8.35°, 9.5 0.394 / 9.41°. Fig. 4a now plots label IoU over 0-10 mm (D40 + D45 grids, R = 2°).
 The 12 students (5 / 10 mm) were cancelled on the user's request (2026-12-03): removed from the queue file, processes stopped;
 the paper keeps the D40 student result (0.5-3 mm) in the H3 text.
+The user then asked to run them after all; re-queued 03:42, all 12 done 09:32 (2026-12-03).
+
+**Students at 5 / 10 mm** (`kin_k25_dr{50,100}_{stale,al}`, R = 2°, 3 seeds; testA dense at best_depth, rot at best_pose; S2 = all 1,813).
+
+| T (mm) | stale: IoU / cMAE / rot | aligner: IoU / cMAE / rot | S2 IoU stale / al |
+|---|---|---|---|
+| 0.5 (D40) | 0.800 / 0.183 / 3.33 | 0.918 / 0.077 / 2.85 | 0.762 / 0.858 |
+| 3 (D40) | 0.380 / 0.501 / 3.39 | 0.918 / 0.078 / 2.85 | 0.351 / 0.858 |
+| 5 | 0.279 / 0.545 / 3.41 | 0.916 / 0.079 / 2.90 | 0.271 / 0.857 |
+| 10 | 0.288 / 0.593 / 3.44 | 0.363 / 0.378 / 8.86 | 0.280 / 0.321 |
+
+Reading: the aligner students are unchanged from 0.5 to 5 mm (IoU 0.916-0.919, cMAE 0.077-0.079, rot 2.84-2.90), above Labeled only
+(0.909 / 0.084 / 5.65). At 10 mm the aligner labels fail (label IoU 0.35) and so do the students (IoU 0.36, rot 8.9°, worse than stale on rot).
