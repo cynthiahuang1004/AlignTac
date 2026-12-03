@@ -144,22 +144,22 @@ When the setup changes, the new session's unlabeled touches are labeled by the s
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lccccccccc@{}}
+\begin{tabular}{@{}lcccccccccc@{}}
 \toprule
-& \multicolumn{3}{c}{\textbf{Sensor A, S1}} & \multicolumn{3}{c}{\textbf{Sensor A, S2 (remounted, no recalibration)}} & \multicolumn{3}{c}{\textbf{Sensor B}} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
-Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Rot.$\downarrow$ & Rot.\ TTA$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Succ.$\uparrow$ \\
+& \multicolumn{4}{c}{\textbf{Sensor A, S1}} & \multicolumn{3}{c}{\textbf{Sensor A, S2 (remounted, no recalibration)}} & \multicolumn{3}{c}{\textbf{Sensor B}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Rot.$\downarrow$ & Rot.\ TTA$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Succ.$\uparrow$ \\
 \midrule
-Labeled only      & 0.909 & 0.084 & 5.66 & 18.95 & 8.44 & 0.788 & 0.849 & 0.127 & 0.908 \\
-Self-training     & 0.767 & 0.096 & 7.69 & 22.96 & 10.02 & 0.748 & 0.850 & 0.133 & 0.880 \\
-Mean teacher      & 0.913 & 0.088 & 5.74 & 18.23 & 8.00 & 0.795 & 0.831 & 0.191 & 0.908 \\
-Blender (PBR)     & 0.910 & 0.082 & 4.63 & 11.21 & 5.15 & 0.841 & 0.844 & 0.136 & 0.908 \\
-Learned renderer  & 0.919 & \best{0.065} & 4.91 & 10.87 & \best{4.50} & \best{0.862} & 0.868 & 0.116 & 0.908 \\
+Labeled only      & 0.909 & 0.084 & 5.66 & 1.14 & 18.95 & 8.44 & 0.788 & 0.849 & 0.127 & 0.908 \\
+Self-training     & 0.767 & 0.096 & 7.69 & 1.50 & 22.96 & 10.02 & 0.748 & 0.850 & 0.133 & 0.880 \\
+Mean teacher      & 0.913 & 0.088 & 5.74 & 1.16 & 18.23 & 8.00 & 0.795 & 0.831 & 0.191 & 0.908 \\
+Blender (PBR)     & 0.910 & 0.082 & 4.63 & 1.23 & 11.21 & 5.15 & 0.841 & 0.844 & 0.136 & 0.908 \\
+Learned renderer  & 0.919 & \best{0.065} & 4.91 & 1.24 & 10.87 & \best{4.50} & \best{0.862} & 0.868 & 0.116 & 0.908 \\
 \midrule
-AlignTac (Ours)   & \best{0.923} & 0.073 & \best{3.52} & \best{10.50} & 4.95 & 0.853 & \best{0.895} & \best{0.089} & \best{0.913} \\
+AlignTac (Ours)   & \best{0.923} & 0.073 & \best{3.52} & \best{0.98} & \best{10.50} & 4.95 & 0.853 & \best{0.895} & \best{0.089} & \best{0.913} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Students trained with $K{=}25$ labeled touches per object.} S1: 530 test touches; S2: all 1,813 touches of the remounted session, none used in training. Rot.: mean rotation error ($^\circ$) of the student alone; Rot.\ TTA: after test-time alignment with AlignTac's aligner (given to every model); Succ.: fraction with rotation error $<2^\circ$ after TTA.}
+\caption{\textbf{Students trained with $K{=}25$ labeled touches per object.} S1: 530 test touches; S2: all 1,813 touches of the remounted session, none used in training. Rot.: mean rotation error ($^\circ$) of the student alone; Trans.: its mean translation error (mm), reported on S1, whose ground truth was verified to 0.2\,mm; Rot.\ TTA: after test-time alignment with AlignTac's aligner (given to every model); Succ.: fraction with rotation error $<2^\circ$ after TTA.}
 \label{tab:main}
 \end{table*}
 
@@ -225,26 +225,12 @@ The noise rows calibrate the scale: AlignTac's labels sit between the exact labe
 The confidence gate identifies the more accurate half without ground truth: label rotation error 0.42$^\circ$ vs.\ 0.90$^\circ$ for a random half (oracle half 0.47$^\circ$). It keeps the misregistered tail out of the dense supervision: 0.1\% of the labels it keeps exceed 5$^\circ$ rotation error, against 3.4\% of those it restricts to pose. Its students follow (IoU 0.919 vs.\ 0.913 with a random half, close to the oracle half, 0.924), and the gate helps most when labels are scarce: at $K{=}10$, where the aligner starts from a weaker teacher, it raises student IoU from 0.873 to 0.902 and lowers cMAE from 0.119 to 0.105\,mm. Label count matters for pose but not for dense prediction: with 25\% or 50\% of the unlabeled pool, student IoU changes by less than 0.003 while rotation error rises from 3.18$^\circ$ to 3.39$^\circ$ and 3.71$^\circ$.
 
 \subsection{Comparison with Baselines}
-AlignTac outperforms all baselines in contact IoU on both sensors and in S1 rotation error (Table~\ref{tab:main}; 3.52$^\circ$ vs.\ 4.63--7.69$^\circ$). The learned renderer, which uses the same rendered images but no aligned real labels, has 1.4$^\circ$ higher rotation error. On sensor~B, AlignTac is best on all three metrics and lowers contact-depth error by 30\% over Labeled only (0.127$\to$0.089\,mm) and by 23\% over the learned renderer. Applied at test time, AlignTac's aligner also improves every baseline: on S2, their rotation error falls from 10.9--23.0$^\circ$ to 4.5--10.0$^\circ$ and their success rises to 0.75--0.86.
+AlignTac outperforms all baselines in contact IoU on both sensors and in S1 rotation and translation error (Table~\ref{tab:main}; 3.52$^\circ$ vs.\ 4.63--7.69$^\circ$ and 0.98 vs.\ 1.14--1.50\,mm). The learned renderer, which uses the same rendered images but no aligned real labels, has 1.4$^\circ$ higher rotation error. On sensor~B, AlignTac is best on all three metrics and lowers contact-depth error by 30\% over Labeled only (0.127$\to$0.089\,mm) and by 23\% over the learned renderer. Applied at test time, AlignTac's aligner also improves every baseline: on S2, their rotation error falls from 10.9--23.0$^\circ$ to 4.5--10.0$^\circ$ and their success rises to 0.75--0.86.
 
 \begin{table}[t]
 \centering\tabfont
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-\multicolumn{5}{@{}l}{(a) Controlled offset: student IoU$\uparrow$ / cMAE$\downarrow$} \\
-\midrule
-Offset & 0.5\,mm & 1\,mm & 2\,mm & 3\,mm \\
-\midrule
-Stale labels    & 0.800 / 0.183 & 0.640 / 0.283 & 0.468 / 0.443 & 0.380 / 0.501 \\
-AlignTac labels & \best{0.918} / \best{0.078} & \best{0.919} / \best{0.078} & \best{0.918} / \best{0.079} & \best{0.918} / \best{0.078} \\
-\bottomrule
-\end{tabular}
-
-\vspace{4pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-\multicolumn{6}{@{}l}{(b) Remounted sensor, no recalibration (S2 held-out touches)} \\
-\midrule
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Succ.$\uparrow$ & Succ.\ TTA$\uparrow$ \\
 \midrule
 Labeled only       & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
@@ -253,33 +239,22 @@ AlignTac (Ours)    & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
 \quad + adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & 0.916 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Recalibration-free supervision} (sensor A, $K{=}25$). (a)~Every unlabeled touch's state shifted by a constant per-object offset (plus 2$^\circ$), as by a stale calibration; S1 test; Labeled only: 0.909 / 0.084. (b)~The 464 touches of S2's held-out half; + adaptation: S2's other touches pseudo-labeled and added, no recalibration. Rot.: median of the student alone; Succ.: $<2^\circ$.}
+\caption{\textbf{Remounted sensor, no recalibration} (sensor A, $K{=}25$). The 464 touches of S2's held-out half; + adaptation: S2's other touches pseudo-labeled and added, no recalibration. Rot.: median of the student alone; Succ.: fraction with rotation error $<2^\circ$.}
 \label{tab:recal}
 \end{table}
 
 \subsection{H3: Recalibration-Free Supervision}
-AlignTac's labels do not depend on the calibration. Table~\ref{tab:recal}a isolates it: a constant offset is added to the registered state of every unlabeled touch, as a stale calibration would. On every third pool touch, labels at the stale state lose 41\% of their IoU at 1\,mm (0.95$\to$0.56), and their students fall below Labeled only already at 0.5\,mm. The aligner returns to the same labels (IoU 0.91) from every offset up to 4\,mm, and its students are unchanged from 0.5 to 3\,mm. Table~\ref{tab:recal}b uses the remounted session: adding its unlabeled touches, labeled by the aligner without recalibration, raises the fraction of touches the student alone localizes within 2$^\circ$ from 0.245 to 0.395, 60\% more than the strongest baseline (learned renderer, 0.246), and lowers the median error from 4.58$^\circ$ to 3.33$^\circ$; the baselines cannot use these touches without new labels.
+AlignTac's labels do not depend on the calibration. Fig.~\ref{fig:offset}a isolates it: a constant offset is added to the registered state of every unlabeled touch, as a stale calibration would. On every third pool touch, labels at the stale state lose 41\% of their IoU at 1\,mm (0.95$\to$0.56), and their students fall below Labeled only already at 0.5\,mm. The aligner returns to the same labels (IoU 0.91) from every offset up to 4\,mm, and its students are unchanged from 0.5 to 3\,mm. Table~\ref{tab:recal} uses the remounted session: adding its unlabeled touches, labeled by the aligner without recalibration, raises the fraction of touches the student alone localizes within 2$^\circ$ from 0.245 to 0.395, 60\% more than the strongest baseline (learned renderer, 0.246), and lowers the median error from 4.58$^\circ$ to 3.33$^\circ$; the baselines cannot use these touches without new labels.
 
-\begin{table}[t]
-\centering\tabfont
-\begin{tabular}{@{}lcccc@{\hspace{9pt}}cccc@{}}
-\toprule
-& \multicolumn{4}{c}{\textbf{A, S2 success} $\uparrow$} & \multicolumn{4}{c}{\textbf{B, cMAE} $\downarrow$} \\
-\cmidrule(lr){2-5}\cmidrule(l){6-9}
-$K$ & 10 & 25 & 50 & 100 & 10 & 25 & 50 & 100 \\
-\midrule
-Labeled only     & 0.596 & 0.788 & 0.815 & \best{0.878} & 0.181 & 0.127 & 0.086 & 0.067 \\
-Blender (PBR)    & 0.795 & 0.841 & 0.833 & 0.851 & 0.190 & 0.136 & 0.081 & 0.059 \\
-Learned renderer & \best{0.797} & \best{0.862} & 0.842 & 0.855 & 0.174 & 0.116 & 0.075 & 0.058 \\
-AlignTac (Ours)  & 0.771 & 0.853 & \best{0.856} & 0.874 & \best{0.130} & \best{0.089} & \best{0.064} & \best{0.057} \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{Effect of the label budget $K$} (labeled touches per object). Left: sensor-A S2 success after TTA. Right: sensor-B cMAE (mm).}
-\label{tab:kshot}
-\end{table}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{rss_fig4_offset_budget.pdf}
+  \caption{\textbf{Calibration offset and label budget.} (a)~Student contact IoU when every unlabeled touch's state is shifted by a constant per-object offset (plus 2$^\circ$), as by a stale calibration (sensor A, $K{=}25$, S1 test). (b)~Sensor-B contact-depth error versus the number of labeled touches per object.}
+  \label{fig:offset}
+\end{figure}
 
 \subsection{Label Budget}
-On sensor B (Table~\ref{tab:kshot}), AlignTac achieves the lowest contact-depth error of all methods at every $K$, and its margin grows as labels become scarce (25\% below the learned renderer at $K{=}10$). On sensor A's remounted session, it has the highest success at $K{=}50$.
+On sensor B (Fig.~\ref{fig:offset}b), AlignTac achieves the lowest contact-depth error of all methods at every $K$, and its margin grows as labels become scarce (25\% below the learned renderer at $K{=}10$).
 
 \subsection{Label Efficiency and Cost}
 With 25 labels per object (8\% of the 3,667 labeled touches of S1), AlignTac outperforms a model trained on all of them on the remounted session: contact IoU 0.863 vs.\ 0.856, cMAE 0.127 vs.\ 0.131\,mm and rotation error 10.50$^\circ$ vs.\ 12.87$^\circ$ (three seeds each). A likely reason is that calibrated labels describe the session in which they were recorded, whereas aligned labels on many unlabeled touches, together with the rendered images, cover more of the variation that a remount introduces. On S1, the aligned labels give the rotation error of Labeled only with four times as many labels (3.12$^\circ$ vs.\ 3.15$^\circ$ at $K{=}100$). The cost is small: the aligner trains in about 20\,min and labels the 3,367-touch pool in about 3\,min on one GPU, with no operator time for recalibration.
