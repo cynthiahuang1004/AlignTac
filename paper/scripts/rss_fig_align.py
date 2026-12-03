@@ -48,8 +48,7 @@ for r, (t, kept) in enumerate(rows):
             sp.set_visible(False)
         if r == 0:
             ax.set_title(titles[c], fontsize=5.5, pad=2, linespacing=1.0)
-    axes[r, 3].text(0.03, 0.04, "dense + pose" if kept else "pose only", transform=axes[r, 3].transAxes, fontsize=4.8, color="white",
-                    va="bottom", ha="left", bbox=dict(boxstyle="round,pad=0.15", fc="#1baf7a" if kept else "#eb6834", ec="none"))
+    # gate decision is described in the caption (no in-panel tag since 2026-12-03)
     print(t, "kept" if kept else "pose-only", f"IoU {iou_of(t):.3f}", f"render_err {gate_of(t).get('render_err'):.4f}")
 fig.subplots_adjust(left=0.005, right=0.885, top=0.885, bottom=0.01, wspace=0.03, hspace=0.03)
 from matplotlib.cm import ScalarMappable  # noqa: E402
