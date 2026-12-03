@@ -15,17 +15,18 @@ BLUE, ORANGE, AQUA, YELLOW, GRAY, INK, SOFT = "#257de0", "#f47230", "#00b894", "
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(3.35, 1.42))
 
-# (a) controlled calibration offset (sensor A, K = 25, S1 test, 3 seeds)
-off = [0.5, 1, 2, 3]
-a.axhline(0.909, color=GRAY, lw=1.0, ls=(0, (3, 2)), zorder=1)
-a.text(1.75, 0.893, "Labeled only", color=SOFT, fontsize=6, va="top", ha="center")
-a.plot(off, [0.918, 0.919, 0.918, 0.918], color=BLUE, lw=1.4, marker="o", ms=3.2, mec="white", mew=0.5, zorder=3)
-a.plot(off, [0.800, 0.640, 0.468, 0.380], color=YELLOW, lw=1.4, marker="s", ms=3.0, mec="white", mew=0.5, ls=(0, (4, 1.5)), zorder=3)
-a.text(1.75, 0.94, "AlignTac labels", color=INK, fontsize=6.5, va="bottom", ha="center")
-a.text(1.3, 0.755, "stale-calibration\nlabels", color=INK, fontsize=6.5, va="top", ha="left", linespacing=1.0)
-a.set_xlim(0.3, 3.15); a.set_ylim(0.32, 1.0)
-a.set_xticks(off); a.set_xticklabels(["0.5", "1", "2", "3"])
-a.set_xlabel("calibration offset (mm)", labelpad=1); a.set_ylabel("student contact IoU $\\uparrow$", labelpad=1)
+# (a) controlled calibration offset, label level (sensor A, K = 25, S1 unlabeled pool, every 3rd touch, offset + 2 deg; D40 + D45 grids, dense 5-10 mm)
+off = [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+stale = [0.807, 0.804, 0.741, 0.659, 0.579, 0.436, 0.321, 0.196, 0.144, 0.117, 0.108, 0.100, 0.093, 0.088, 0.083, 0.078, 0.074, 0.071, 0.068, 0.066]
+align = [0.907, 0.907, 0.907, 0.907, 0.907, 0.907, 0.907, 0.906, 0.906, 0.904, 0.888, 0.867, 0.812, 0.745, 0.673, 0.605, 0.525, 0.458, 0.394, 0.346]
+a.axvspan(0, 1.5, color="#dcdcdc", lw=0, zorder=0)
+a.plot(off, align, color=BLUE, lw=1.4, marker="o", ms=2.6, mec="white", mew=0.4, zorder=3)
+a.plot(off, stale, color=YELLOW, lw=1.4, marker="s", ms=2.4, mec="white", mew=0.4, ls=(0, (4, 1.5)), zorder=3)
+a.text(4.6, 0.95, "AlignTac labels", color=INK, fontsize=6.5, va="bottom", ha="center")
+a.text(2.9, 0.25, "stale-calibration\nlabels", color=INK, fontsize=6.5, va="bottom", ha="left", multialignment="right", linespacing=1.0)
+a.set_xlim(0, 10.3); a.set_ylim(0, 1.06)
+a.set_xticks([0, 2, 4, 6, 8, 10]); a.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
+a.set_xlabel("calibration offset (mm)", labelpad=1); a.set_ylabel("label contact IoU $\\uparrow$", labelpad=1)
 a.set_title("(a) robustness to calibration error", fontsize=7, pad=6)
 
 # (b) label budget, sensor B, cMAE (mm), 3 seeds

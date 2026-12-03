@@ -1701,3 +1701,8 @@ every 3rd pool frame; `ablation/pilot_robosoft/rss2_kin_drift_wide_s1_k25.json`,
 
 Flat to 5 mm (> 3x the 1.5 mm training perturbation), degrades at 6 mm, fails at 8-10 mm. Paper H3 updated. Students at 5 and 10 mm
 (stale / al, 3 seeds each) queued by `rss2_kin_drift_wide.sh` (roots `real_pseudo_kin_k25_dr{50,100}_{al,stale}`), ~4.5 h per student.
+
+Dense points (`rss2_kin_drift_dense_s1_k25.json`), aligner IoU / rot: 5.5 mm 0.888 / 0.87°, 6.5 0.812 / 2.08°, 7 0.745 / 3.35°, 7.5 0.673 / 4.73°,
+8.5 0.525 / 7.48°, 9 0.458 / 8.35°, 9.5 0.394 / 9.41°. Fig. 4a now plots label IoU over 0-10 mm (D40 + D45 grids, R = 2°).
+The 12 students (5 / 10 mm) were cancelled on the user's request (2026-12-03): removed from the queue file, processes stopped;
+the paper keeps the D40 student result (0.5-3 mm) in the H3 text.

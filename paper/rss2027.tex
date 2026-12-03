@@ -27,6 +27,8 @@
 \definecolor{TableSecond}{RGB}{255,245,179}
 \newcommand{\best}[1]{\cellcolor{TableFirst}\textbf{#1}}
 \newcommand{\second}[1]{\cellcolor{TableSecond}#1}
+\definecolor{TableThird}{RGB}{228,228,228}
+\newcommand{\third}[1]{\cellcolor{TableThird}#1}
 \newcommand{\rowgroup}[2]{\multicolumn{#1}{@{}l}{\textit{#2}}\\}
 % Draft notes for the authors; \renewcommand{\note}[1]{} before submission.
 \newcommand{\note}[1]{\textcolor{red}{[#1]}}
@@ -144,16 +146,16 @@ When the setup changes, the new session's unlabeled touches are labeled by the s
 \cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(l){12-16}
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Succ.$\uparrow$ \\
 \midrule
-Labeled only      & 0.909 & 0.084 & 5.66 & \second{1.14} & 0.964 & 0.845 & 0.140 & 18.95 & \second{2.03} & 0.788 & 0.849 & 0.127 & \second{8.62} & \best{1.17} & \second{0.908} \\
-Self-training     & 0.767 & 0.096 & 7.69 & 1.50 & 0.947 & 0.740 & 0.143 & 22.96 & 2.27 & 0.748 & 0.850 & 0.133 & 13.08 & 2.41 & 0.880 \\
-Mean teacher      & 0.913 & 0.088 & 5.74 & 1.16 & 0.962 & 0.855 & 0.138 & 18.23 & 2.15 & 0.795 & 0.831 & 0.191 & 10.48 & 1.43 & \second{0.908} \\
-Blender (PBR)     & 0.910 & 0.082 & \second{4.63} & 1.23 & 0.968 & 0.851 & 0.142 & 11.21 & \best{1.92} & 0.841 & 0.844 & 0.136 & 8.76 & 1.23 & \second{0.908} \\
-Learned renderer  & \second{0.919} & \best{0.065} & 4.91 & 1.24 & \second{0.972} & \second{0.858} & \second{0.129} & \second{10.87} & 2.38 & \best{0.862} & \second{0.868} & \second{0.116} & 9.07 & 1.25 & \second{0.908} \\
+Labeled only & 0.909 & 0.084 & 5.66 & \second{1.14} & 0.964 & 0.845 & 0.140 & 18.95 & \second{2.03} & 0.788 & 0.849 & \third{0.127} & \second{8.62} & \best{1.17} & \second{0.908} \\
+Self-training & 0.767 & 0.096 & 7.69 & 1.50 & 0.947 & 0.740 & 0.143 & 22.96 & 2.27 & 0.748 & \third{0.850} & 0.133 & 13.08 & 2.41 & 0.880 \\
+Mean teacher & \third{0.913} & 0.088 & 5.74 & \third{1.16} & 0.962 & \third{0.855} & \third{0.138} & 18.23 & 2.15 & 0.795 & 0.831 & 0.191 & 10.48 & 1.43 & \second{0.908} \\
+Blender (PBR) & 0.910 & \third{0.082} & \second{4.63} & 1.23 & \third{0.968} & 0.851 & 0.142 & \third{11.21} & \best{1.92} & \third{0.841} & 0.844 & 0.136 & \third{8.76} & \third{1.23} & \second{0.908} \\
+Learned renderer & \second{0.919} & \best{0.065} & \third{4.91} & 1.24 & \second{0.972} & \second{0.858} & \second{0.129} & \second{10.87} & 2.38 & \best{0.862} & \second{0.868} & \second{0.116} & 9.07 & 1.25 & \second{0.908} \\
 \midrule
-AlignTac (Ours)   & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.974} & \best{0.863} & \best{0.127} & \best{10.50} & 2.14 & \second{0.853} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} & \best{0.913} \\
+AlignTac (Ours) & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.974} & \best{0.863} & \best{0.127} & \best{10.50} & \third{2.14} & \second{0.853} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} & \best{0.913} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Students trained with $K{=}25$ labeled touches per object.} S1: 530 test touches; S2: all 1,813 touches of the session recorded after remounting the sensor, none used in training and nothing recalibrated; sensor B: 1,620 test touches. IoU, cMAE (mm), Rot.\ (mean rotation error, $^\circ$) and Trans.\ (mean translation error, mm) are of the student alone; Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment with AlignTac's aligner, which is given to every model. Green and bold: best; yellow: second best.}
+\caption{\textbf{Comparison with baselines} ($K{=}25$ labeled touches per object). S1: 530 test touches; S2: all 1,813 touches of the session recorded after remounting the sensor, none used in training and nothing recalibrated; sensor B: 1,620 test touches. IoU, cMAE (mm), Rot.\ (mean rotation error, $^\circ$) and Trans.\ (mean translation error, mm) are of the student alone; Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment with AlignTac's aligner, which is given to every model. Green and bold: best; yellow: second; gray: third.}
 \label{tab:main}
 \end{table*}
 
@@ -165,7 +167,7 @@ AlignTac (Ours)   & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & 
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
  & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
 \midrule
-None (labeled touches only) & --    & --    & --   & 0.909 & \second{0.084} & 5.66 \\
+None (labeled touches only) & -- & -- & -- & \third{0.909} & \second{0.084} & 5.66 \\
 \midrule
 \rowgroup{7}{Exact labels with emulated calibration error}
 Exact (oracle)             & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
@@ -174,15 +176,15 @@ Exact (oracle)             & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
 + 4$^\circ$ / 1\,mm        & 0.469 & 0.421 & 3.24 & 0.457 & 0.267 & 3.12 \\
 \midrule
 \rowgroup{7}{Pseudo-labels from the same teacher}
-Teacher prediction         & 0.671 & 0.115 & 5.76 & 0.767 & 0.096 & 7.69 \\
-ICP                        & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
-Grid search                & 0.811 & 0.185 & 1.96 & 0.841 & 0.132 & 3.55 \\
-Gradient descent           & 0.856 & 0.127 & 1.43 & 0.900 & 0.117 & 3.47 \\
-AlignTac aligner           & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.913} & 0.085 & \best{3.12} \\
-\quad + confidence gate    & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
+Teacher prediction & 0.671 & \third{0.115} & 5.76 & 0.767 & 0.096 & 7.69 \\
+ICP & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
+Grid search & 0.811 & 0.185 & 1.96 & 0.841 & 0.132 & 3.55 \\
+Gradient descent & \third{0.856} & 0.127 & \third{1.43} & 0.900 & 0.117 & \third{3.47} \\
+AlignTac aligner & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.913} & \third{0.085} & \best{3.12} \\
+\quad + confidence gate & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Label accuracy determines student accuracy} (sensor A, $K{=}25$, S1). Rows differ only in the labels of the 3,367 touches in the unlabeled pool; every student also trains on the 25 labeled touches per object (no rendered images). Left: pool labels vs.\ ground truth. Right: student on the test touches (rotation before TTA). Noise rows: exact labels with Gaussian state noise, emulating calibration error (1 seed). Green and bold: best; yellow: second best, excluding the exact and noisy labels.}
+\caption{\textbf{Label quality and student accuracy} (sensor A, $K{=}25$, S1). Rows differ only in the labels of the 3,367 touches in the unlabeled pool; every student also trains on the 25 labeled touches per object (no rendered images). Left: pool labels vs.\ ground truth. Right: student on the test touches (rotation before TTA). Noise rows: exact labels with Gaussian state noise, emulating calibration error (1 seed). Green and bold: best; yellow: second; gray: third, excluding the exact and noisy labels.}
 \label{tab:labels}
 \end{table}
 
@@ -206,7 +208,7 @@ All models share the student's encoder, heads and schedule and differ only in th
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig3_align.pdf}
-  \caption{\textbf{Aligned pseudo-labels on unlabeled touches} (sensor A, $K{=}25$). From left: real image, teacher-predicted depth, mesh at the teacher's state, mesh at the aligned state (the AlignTac label), ground truth. The aligner corrects the teacher's rotation and translation errors. Top two rows: median-quality touches whose dense label the confidence gate keeps; bottom row: a lower-quartile touch that the gate keeps for pose only, whose aligned mesh is visibly offset from the imprint.}
+  \caption{\textbf{Qualitative pseudo-label examples} (sensor A, $K{=}25$). From left: real image, teacher-predicted depth, mesh at the teacher's state, mesh at the aligned state (the AlignTac label), ground truth. The aligner corrects the teacher's rotation and translation errors. Top two rows: median-quality touches whose dense label the confidence gate keeps; bottom row: a lower-quartile touch that the gate keeps for pose only, whose aligned mesh is visibly offset from the imprint.}
   \label{fig:align}
 \end{figure}
 
@@ -227,23 +229,23 @@ AlignTac is best on 11 of the 15 metrics in Table~\ref{tab:main} and second best
 \toprule
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Succ.$\uparrow$ & Succ.\ TTA$\uparrow$ \\
 \midrule
-Labeled only       & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
-Learned renderer   & \second{0.888} & 0.117 & 5.33 & \second{0.246} & \best{0.930} \\
-AlignTac (Ours)    & \best{0.892} & \second{0.114} & \second{4.58} & 0.245 & 0.909 \\
-\quad + adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & \second{0.916} \\
+Labeled only & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
+Learned renderer & \second{0.888} & \third{0.117} & \third{5.33} & \second{0.246} & \best{0.930} \\
+AlignTac (Ours) & \best{0.892} & \second{0.114} & \second{4.58} & \third{0.245} & \third{0.909} \\
+\quad + adaptation & \third{0.887} & \best{0.112} & \best{3.33} & \best{0.395} & \second{0.916} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Remounted sensor, no recalibration} (sensor A, $K{=}25$). The 464 touches of S2's held-out half; + adaptation: S2's other touches pseudo-labeled and added, no recalibration. Rot.: median of the student alone; Succ.: fraction with rotation error $<2^\circ$. Green and bold: best; yellow: second best.}
+\caption{\textbf{Generalization to a remounted sensor} (sensor A, $K{=}25$). The 464 touches of S2's held-out half; + adaptation: S2's other touches pseudo-labeled and added, no recalibration. Rot.: median, student alone; Succ.: rotation error $<2^\circ$. Green and bold: best; yellow: second; gray: third.}
 \label{tab:recal}
 \end{table}
 
 \subsection{H3: Recalibration-Free Supervision}
-AlignTac's labels do not depend on the calibration. Fig.~\ref{fig:offset}a isolates it: a constant offset is added to the registered state of every unlabeled touch, as a stale calibration would. On every third pool touch, labels at the stale state lose 41\% of their IoU at 1\,mm (0.95$\to$0.56), and their students fall below Labeled only already at 0.5\,mm. The aligner returns to the same labels (IoU 0.91) from every offset up to 5\,mm, more than three times the largest perturbation it is trained on (1.5\,mm), and degrades only beyond (IoU 0.87 at 6\,mm, 0.61 at 8\,mm); its students are unchanged from 0.5 to 3\,mm. Table~\ref{tab:recal} uses the remounted session: adding its unlabeled touches, labeled by the aligner without recalibration, raises the fraction of touches the student alone localizes within 2$^\circ$ from 0.245 to 0.395, 60\% more than the strongest baseline (learned renderer, 0.246), and lowers the median error from 4.58$^\circ$ to 3.33$^\circ$; the baselines cannot use these touches without new labels.
+AlignTac's labels do not depend on the calibration. Fig.~\ref{fig:offset}a shifts every unlabeled touch's state by a constant offset, as a stale calibration would. Labels at the stale state drop from IoU 0.81 to 0.58 at 1\,mm and 0.20 at 3\,mm, and their students fall below Labeled only already at 0.5\,mm. The aligner returns to the same labels (IoU 0.91) from every offset up to 5\,mm, more than three times the largest perturbation it is trained on (1.5\,mm), and degrades only beyond (0.87 at 6\,mm, 0.61 at 8\,mm); its students are unchanged from 0.5 to 3\,mm. Table~\ref{tab:recal} uses the remounted session: adding its unlabeled touches, labeled by the aligner without recalibration, raises the fraction of touches the student alone localizes within 2$^\circ$ from 0.245 to 0.395, 60\% more than the strongest baseline (learned renderer, 0.246), and lowers the median error from 4.58$^\circ$ to 3.33$^\circ$; the baselines cannot use these touches without new labels.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig4_offset_budget.pdf}
-  \caption{\textbf{Robustness to calibration error and label efficiency.} (a)~Student contact IoU when every unlabeled touch's state is shifted by a constant per-object offset (plus 2$^\circ$), as by a stale calibration (sensor A, $K{=}25$, S1 test). Stale-calibration labels: the mesh at the shifted state; AlignTac labels: the aligner started from it. (b)~Sensor-B contact-depth error versus the number of labeled touches per object.}
+  \caption{\textbf{Robustness to calibration error and label efficiency.} (a)~Pool-label contact IoU when each object's unlabeled touches are shifted by a constant offset (plus 2$^\circ$), as by a stale calibration (sensor A, $K{=}25$). Stale-calibration labels: mesh at the shifted state; AlignTac labels: aligner started from it; shaded: aligner training range. (b)~Sensor-B contact-depth error vs.\ labeled touches per object.}
   \label{fig:offset}
 \end{figure}
 
