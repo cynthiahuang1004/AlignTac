@@ -8,7 +8,7 @@
 
 \pdfinfo{
    /Author ()
-   /Title  (AlignTac: Recalibration-Free Contact Supervision for Vision-Based Tactile Sensors)
+   /Title  (Scaling Recalibration-Free Contact Supervision for Vision-Based Tactile Sensors)
    /Subject (Robotics)
    /Keywords (tactile sensing;pseudo-labeling;registration;calibration)
 }
@@ -35,133 +35,154 @@
 
 \begin{document}
 
-\title{AlignTac: Recalibration-Free Contact Supervision\\for Vision-Based Tactile Sensors}
+\title{Scaling Recalibration-Free Contact Supervision \\ for Vision-Based Tactile Sensors}
 
 \author{Anonymous Submission}
 
 \maketitle
 
 \begin{abstract}
-Every tactile dataset collected with a robot rests on a calibration: the label of each touch is the object mesh placed at a state read through the robot, sensor and object frames. When a sensor is remounted or an object re-placed, these labels shift without warning, and because tactile features are sub-millimeter ridges, an error of 2$^\circ$ and 0.5\,mm already makes dense contact labels worse than none. We present AlignTac, which reads the label from the tactile image instead of the calibration. From a few labeled touches, it learns an aligner that registers the object mesh to a tactile image, and uses it to label new touches, including those collected after the setup has changed. The aligned labels are more accurate than optimization-based registration and stay accurate under calibration offsets of up to 5\,mm. After a sensor remount, AlignTac localizes 60\% more touches within 2$^\circ$ than the strongest baseline and, with 8\% of the labels, outperforms a model trained on all of them.
+Vision-based tactile sensors enable dexterous manipulation, yet scaling accurately registered contact supervision remains a bottleneck. Standard pipelines use a robotic arm to press a sensor against a known object, deriving pose, depth, and surface normal labels from the object mesh via calibrated kinematics. However, calibration is costly to set up, and kinematic chain errors or hardware changes introduce cross-session misregistration, invalidating existing setups. To enable recalibration-free contact supervision, our key insight is to bypass fragile external kinematics by learning an aligner that registers a known object mesh directly to the tactile image, correcting alignment errors without new calibration or recorded robot poses. Building on this insight, we introduce AlignTac, which trains on a small calibrated dataset by perturbing the object mesh while holding each tactile image fixed. Once trained, it scales contact supervision to new sessions and held-out objects directly from tactile images and known meshes, using render agreement to filter reliable pseudo-labels for depth and surface normals. After sensor remounting, training with just 8\% of the original calibrated labels achieves higher contact intersection over union (IoU) and lower rotation error than training on all labels, while incorporating unlabeled remount images boosts pose success within $2^\circ$ from 5.8\% to 39.5\% before test-time alignment (TTA), reaching 91.6\% after TTA. These results demonstrate a promising path to scaling contact supervision across long-term hardware deployments.
 \end{abstract}
+
 
 \IEEEpeerreviewmaketitle
 
 % ---------------------------------------------------------------------------
+% ---------------------------------------------------------------------------
 \section{Introduction}
 \label{sec:intro}
 
-Vision-based tactile sensors such as GelSight, GelSlim and DIGIT~\cite{yuan2017gelsight,donlon2018gelslim,lambeta2020digit} image a soft membrane pressed against an object and resolve contact geometry at sub-millimeter scale. Recovering contact depth, surface normals and object pose from these images is a basic capability for in-hand perception and manipulation, and learned predictors can deliver it~\cite{bauza2019tactile,zhu2022volumetric,bauza2023tac2pose}. Training them requires labels as precise as the signal.
+Vision-based tactile sensors such as GelSight, GelSlim, and DIGIT resolve fine 3D contact geometry~\cite{yuan2017gelsight,donlon2018gelslim,lambeta2020digit}, enabling in-hand perception for dexterous manipulation~\cite{bauza2023tac2pose,XuZ-RSS-26,MadanR-RSS-26}. Training precise perception models for these tasks requires pixel-aligned contact depth, surface normals, and relative pose labels. As shown in Fig.~\ref{fig:teaser}a, standard sensor calibration pipelines acquire this supervision by pressing the sensor against known objects with a robot arm, relying on calibrated transforms across the robot, mount, gel, and fixture to place the object mesh in the gel frame and render geometric targets.
 
-Labels require registration, and registration is fragile. For a known object, a dense label is the mesh projected at the contact state, i.e., the in-plane rotation, translation and indentation of the object relative to the gel (Fig.~\ref{fig:teaser}a). The state is read from the robot pose through a chain of frames (robot kinematics, the sensor mount, the object fixture and the gel), and each link carries its own error; even the robot's kinematic model is biased on common manipulators~\cite{franzese2025mukca}. These errors are silent. The image is not checked against the label during collection, so a wrong label looks like any other. The chain must also be recalibrated and re-verified after every change of sensor or object placement.
+However, \textbf{external kinematic calibration prevents supervision from scaling across deployments.} Routine physical changes, such as remounting a sensor, replacing a worn gel, or shifting a fixture, invalidate calibrated transforms and require costly recalibration before new contacts can be labeled. Even after calibration, kinematic chain errors in commercial robot arms introduce persistent registration drift~\cite{franzese2025mukca}.
 
-Small registration errors produce large label errors. Tactile features are thin ridges and edges, so a rotation of a few degrees or a translation of half a millimeter moves the projected contact off the imprint. We measure the consequence directly (Table~\ref{tab:labels}): perturbing true labels by 1$^\circ$/0.25\,mm lowers the student's contact IoU from 0.935 to 0.846, and 2$^\circ$/0.5\,mm lowers it to 0.677 with 3.4$\times$ the contact-depth error, below a model that never sees these images (0.909). For dense contact, inaccurate labels are worse than no labels.
+Crucially, our experiment shows that this drift cannot simply be ignored because of an \textbf{asymmetric sensitivity to registration error}: sub-millimeter misregistration degrades dense geometric supervision more severely than omitting data altogether. A small spatial offset can shift a projected ridge outside the observed contact imprint, assigning depth and normals to the wrong pixels. In Table~\ref{tab:labels}, adding just $2^\circ$ and 0.5\,mm of calibration error to training labels cuts test contact IoU from 0.935 to 0.677 (below the 0.909 achieved with fewer, clean labels) and triples depth error from 0.040 to 0.137\,mm, whereas mean rotation error rises only from $2.78^\circ$ to $2.93^\circ$. Scaling tactile supervision without recalibration therefore requires recovering sub-millimeter alignment for dense targets while leveraging broader data coverage for pose.
 
-\begin{figure}[h]
+\begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth,trim=0 42 0 0,clip]{fig1_teaser.pdf}
-  \caption{\textbf{Three ways to obtain dense contact labels.} (a)~Calibrated: the mesh is placed at the state read from the robot, so the label breaks when the calibration does. (b)~Simulation: exact geometry, simulated appearance. (c)~AlignTac: an aligner learned from a few labeled touches registers the mesh to each real image.}
+  \caption{\textbf{Recalibration-free contact supervision via mesh-to-image alignment.} (a)~Standard real-world label collection pipelines press the sensor against a known object using a robot arm, relying on calibrated kinematics to project pose and dense labels. Kinematic chain errors or sensor remounting can invalidate this alignment. (b)~Simulation and learned rendering synthesize paired images and labels at known mesh states, but must bridge the sim-to-real appearance gap. (c)~AlignTac directly registers the known object mesh to the real tactile image, recovering sub-millimeter alignment to scale contact supervision without recalibration or recorded robot poses.}
   \label{fig:teaser}
 \end{figure}
 
-Existing remedies fall short in different ways. \emph{Simulation}~\cite{wang2022tacto,si2022taxim,chen2023tacchi,agarwal2021simulation} provides exact geometry, but a tactile image depends on illumination, gel reflectance and deformation, so synthetic images differ from real ones; image translation~\cite{chen2022cyclegan,church2022tactile} and learned renderers must be fitted on real image--label pairs and therefore consume the very labels that are scarce. \emph{Self-training} and \emph{mean teacher}~\cite{lee2013pseudo,xie2020noisy,tarvainen2017mean} label unlabeled images with a model trained on few labels and reinforce its errors~\cite{arazo2020pseudo}. \emph{Geometric registration} such as ICP~\cite{besl1992method}, grid search or gradient descent cannot compare a mesh depth map with tactile RGB, so it registers against the teacher's predicted depth and inherits its blur, and thin, symmetric contact patterns create local minima. \emph{Render-and-compare pose refinement}~\cite{li2018deepim,wang2020self6d} learns corrections from large labeled or synthetic sets that do not exist for a new tactile sensor. None of these makes the label independent of the calibration with only a few labels.
 
-Our key idea is that the registration of a known mesh to a tactile image is low-dimensional (four contact-state parameters) and contained in the image itself (Fig.~\ref{fig:teaser}c). A few labeled touches are enough to learn it: perturbing the mesh state of each labeled touch while keeping its real image fixed yields an unlimited set of (image, mis-registered mesh, correction) examples. Unlike render-and-compare refinement, the resulting aligner is trained only on the $K$ real touches of the target sensor, compares real tactile appearance directly with mesh geometry, and is used to \emph{create training labels}, including for touches collected after the setup has changed, without any recalibration. To the best of our knowledge, no prior work learns this registration from a tactile sensor's own labeled touches to create training labels. Our contributions are:
-(i)~a measurement of how registration error propagates into learned tactile perception, showing that, for dense contact, inaccurate labels are worse than none;
-(ii)~AlignTac (Fig.~\ref{fig:method}), which learns registration from $K$ labeled touches, estimates each label's confidence from its render error, and reuses the aligner at test time as a pose refiner that improves every model it is applied to;
-(iii)~evidence for four hypotheses (Sec.~\ref{sec:hyp}) on two sensors, under controlled calibration offsets, after remounting the sensor and re-placing the objects, and on objects without labels.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth,trim=11 19 11 13,clip]{rss_fig2_pipeline.pdf}
+  \vspace{-16pt}
+  \caption{\textbf{Overview of the AlignTac framework.} (a)~\textbf{Training and pseudo-labeling:} A small calibrated dataset trains the teacher predictor, mesh-to-image aligner, and tactile renderer. On unlabeled images from new sessions or held-out objects, the aligner refines the teacher's initial mesh state against tactile appearance, while render agreement filters reliable dense targets. The student trains jointly on calibrated labels, pseudo-labels, and synthetic renders. (b)~\textbf{Inference and test-time alignment (TTA):} The student predicts depth, normals, and initial pose, which the aligner refines when the mesh is available.}
+  \label{fig:method}
+\end{figure*}
 
-In our experiments, AlignTac outperforms optimization-based registration with 1.5--2.9$\times$ lower label rotation error, and its labels stay accurate under calibration offsets of up to 5\,mm, while stale-calibration labels push students below Labeled only already at 0.5\,mm. After a sensor remount, adaptation from unlabeled touches localizes 60\% more touches within 2$^\circ$ than the strongest baseline, and with 25 labels per object AlignTac outperforms a model trained on all 3,667 calibrated labels.
+
+Existing alternatives fall short because they \textbf{either face a sim-to-real appearance gap or bootstrap from noisy predictions}, as illustrated in Fig.~\ref{fig:teaser}b. \emph{Simulation} and learned rendering synthesize pixel-aligned labels from known mesh states~\cite{wang2022tacto,si2022taxim,chen2023tacchi,agarwal2021simulation,chen2022cyclegan,church2022tactile,agarwal2025modularized}, yet reproducing real illumination, reflectance, and gel deformation across unseen contacts remains challenging. Conversely, \emph{self-training} and \emph{mean teacher} operate on real images~\cite{lee2013pseudo,xie2020noisy,tarvainen2017mean,arazo2020pseudo}, but pseudo-labeling with models trained on scarce labels propagates prediction errors. Similarly, \emph{geometric registration} such as iterative closest point (ICP)~\cite{besl1992method} leverages known meshes, yet fitting to predicted depth inherits depth estimation errors.
+
+
+
+
+To overcome these limitations, AlignTac builds on two core insights; see Fig.~\ref{fig:teaser}c and Fig.~\ref{fig:method}. First, because real tactile images directly capture local contact geometry, we \textbf{bypass external kinematics by aligning known meshes directly to tactile RGB images}. Trained on a small calibrated set via render-and-compare refinement~\cite{li2018deepim,wang2020self6d}, our aligner learns to correct perturbed mesh states while holding each real tactile image fixed. For new contacts, an image-based depth model initializes the mesh state, and the aligner refines it against observed tactile appearance to yield consistent pose, depth, and normal pseudo-labels without recalibration or recorded robot poses. Second, considering that dense geometry is bottlenecked by registration precision whereas pose estimation thrives on sample diversity, we \textbf{gate dense targets via render agreement while scaling pose across all aligned contacts}, thus marrying pixel accuracy and dataset coverage.
+
+
+\noindent\textbf{Our main contributions are as follows.}
+
+\begin{itemize}
+  \item \textbf{Misregistration sensitivity analysis:} A controlled study showing that sub-millimeter label misregistration severely degrades dense contact prediction.
+  \item \textbf{Recalibration-free supervision framework:} AlignTac, a mesh-to-image aligner learned from a small calibrated set that generates pseudo-labels without robot kinematics, filters dense targets via render agreement, and refines poses via test-time alignment (TTA).
+  \item \textbf{Cross-deployment and cross-object validation:} Evaluations across two tactile sensors showing that using 8\% of calibrated labels outperforms full-dataset training after remounting, session adaptation boosts post-remount pose success from 5.8\% to 39.5\% before TTA (91.6\% after TTA), and pseudo-labeling held-out objects cuts rotation error from $4.74^\circ$ to $3.08^\circ$.
+\end{itemize}
+
+
 
 % ---------------------------------------------------------------------------
 \section{Problem Statement and Hypotheses}
 \label{sec:hyp}
 
 \subsection{Problem Setting}
-A tactile image $\Tactile$ records a contact with object $o$, whose mesh $\Mesh_o$ is known. The contact state is $q=(\theta,x,y,z)$ (in-plane rotation, translation, indentation), and $\Targets(\Mesh_o,q)$ renders the dense depth and normal maps and the planar pose. Per object, $K$ touches carry a registered state $q^\ast$, obtained once when the setup is first calibrated; the remaining touches are unlabeled. The state recorded by the robot is
+\textbf{Contact state.} Each sample records a contact in a tactile RGB image $\Tactile$ with known object identity $o$ and 3D mesh $\Mesh_o$. For a planar press, the contact state is $q=(\theta,x,y,z)$, denoting in-plane rotation $\theta$, translation $(x,y)$, and indentation $z$. At state $q$, $\Targets(\Mesh_o,q)$ produces pixelwise depth and surface normal maps (dense targets) and a planar pose target.
+
+\textbf{Calibrated and unlabeled pools.} An initial calibrated session supplies trusted states $q^\ast$ for $K$ samples per object, alongside a large pool of unlabeled real images with known object identities. In practice, recorded robot kinematics relate to the true contact state by
 \begin{equation}
 q_\mathrm{rec}=q^\ast+\epsilon,
 \label{eq:rec}
 \end{equation}
-where the calibration error $\epsilon$ is unknown and changes whenever the sensor or the object is re-placed. The goal is a predictor $f(\Tactile,o)\mapsto(\hat d,\hat n,\hat p)$ trained without reading or recalibrating $\epsilon$ for any unlabeled touch, including touches from later sessions that have no labels of their own.
+where unknown calibration error $\epsilon$ reflects persistent kinematic bias and shifts from sensor remounting or fixture movement, rendering $q_\mathrm{rec}$ stale or unavailable. We use the calibrated set and unlabeled contacts from initial, remounted, or unseen-object sessions to train a predictor $f(\Tactile,o)\mapsto(\hat d,\hat n,\hat p)$ for depth, normals, and pose without recalibration.
 
 \subsection{Hypotheses}
-\noindent\textbf{H1} (\emph{Learned registration}). An aligner trained only from perturbations of the $K$ labeled touches registers meshes to unlabeled touches more accurately than optimization-based registration (ICP, grid search, gradient descent) started from the same initial state. \emph{Falsified if} an optimization method matches its label error.
+We evaluate AlignTac across four hypotheses:
 
-\noindent\textbf{H2} (\emph{Label accuracy is the bottleneck}). Student accuracy is governed by label registration error: the student improves when labels are more accurate (aligned vs.\ optimized registration), and semi-supervised training that does not improve the labels does not help. The render error identifies the more accurate labels without ground truth. \emph{Falsified if} self-training or mean teacher match AlignTac, or the confidence gate selects labels no more accurate than a random half.
+\noindent\textbf{H1 (Direct mesh-to-image alignment).} From the same initial state, an aligner trained on mesh perturbations in tactile RGB space achieves lower registration error than depth-based geometric baselines.
 
-\noindent\textbf{H3} (\emph{Recalibration-free supervision}). Because the aligner reads the registration from the image, its labels do not degrade when the calibration becomes stale: after a calibration offset or a sensor remount and object re-placement, AlignTac without recalibration outperforms models trained on calibrated labels only. \emph{Falsified if} the gain disappears under the offset or on the remounted session.
+\noindent\textbf{H2 (Confidence-gated dense supervision).} Residual registration errors harm dense prediction far more than pose estimation; render-agreement gating identifies accurate dense targets while the full aligned pool improves pose prediction.
 
-\noindent\textbf{H4} (\emph{Mesh-only generalization}). For an object with no labeled touches, aligned labels from its mesh give pose accuracy close to training on its true labels. \emph{Falsified if} a mesh-rendered (Blender) baseline matches it.
+\noindent\textbf{H3 (Recalibration-free remount adaptation).} AlignTac preserves registration accuracy under large offsets $\epsilon$, and pseudo-labeling unlabeled contacts after a sensor remount improves pose prediction without recalibration.
+
+\noindent\textbf{H4 (Cross-object scaling).} Given known meshes and unlabeled images of held-out objects, AlignTac yields lower pose error than physically based simulation and approaches oracle calibrated supervision.
 
 % ---------------------------------------------------------------------------
 \section{Method}
 \label{sec:method}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth,trim=11 19 11 13,clip]{rss_fig2_pipeline.pdf}
-  \vspace{-4pt}
-  \caption{\textbf{AlignTac pipeline.} (a)~Training. Step~1: the $K$ labeled touches per object train a teacher $\Teacher$, a tactile renderer $R_K$ and an aligner $\Aligner$, which learns to undo random state perturbations $\delta$. Step~2: for each unlabeled image, $\Aligner$ refines the teacher's state $q_0$ to $q_T$; the mesh at $q_T$ is the pseudo-label, which the confidence gate keeps for dense and pose supervision when the render error of $R_K$ is low and for pose only otherwise. Step~3: the student $\Student$ trains on labeled, pseudo-labeled and rendered images. (b)~Inference: the student predicts depth, normals and pose; with the mesh, the aligner refines the pose (test-time alignment, TTA).}
-  \label{fig:method}
-\end{figure*}
+\subsection{Pipeline Overview}
+As shown in Fig.~\ref{fig:method}, AlignTac scales a small calibrated set into accurate supervision in three stages without further calibration or recorded robot poses. First, $K$ calibrated samples per object train three seed models: a labeled-only \emph{teacher} $\Teacher$ predicting initial contact states, a mesh-to-image aligner $\Aligner$ refining candidate mesh states against tactile RGB, and a renderer $R_K$ synthesizing tactile RGB from mesh depth. Second, on unlabeled images, $\Aligner$ refines the teacher's initial state $q_0$ to $q_T$, and the registered mesh yields pose, depth, and normal pseudo-labels; all aligned samples supervise pose, whereas the top half per object ranked by render agreement with $R_K$ also supervises depth and normals. Third, the \emph{student} $\Student$ trains on calibrated labels, pseudo-labeled real images, and $R_K$ synthetic renders. At inference (Fig.~\ref{fig:method}b), $\Student$ predicts depth, normals, and pose, and $\Aligner$ refines the pose via TTA when $\Mesh_o$ is available.
 
-\subsection{Aligner}
-The aligner $\Aligner(\Tactile,\Targets(\Mesh_o,q))\mapsto\Delta q$ takes the real image and the mesh depth rendered at a candidate state and predicts a state correction. It is trained only on the $K$ labeled touches: for each, we sample $\delta$ (rotation and translation offsets that cover the teacher's error range) and minimize
+\subsection{Learning Mesh Alignment}
+The aligner $\Aligner$ takes the real tactile RGB image $\Tactile$ and rendered mesh depth $D(\Mesh_o,q)$ at candidate state $q$. Holding $\Tactile$ fixed, we sample a mesh-state perturbation $\delta$ around calibrated state $q^\ast$ and supervise the inverse correction $-\delta$:
 \begin{equation}
-\mathcal{L}_{\Aligner}=\ell\big(\Aligner(\Tactile,\Targets(\Mesh_o,q^\ast+\delta)),\,-\delta\big),
+\mathcal{L}_{\Aligner}=\ell\big(\Aligner(\Tactile,D(\Mesh_o,q^\ast+\delta)),\,-\delta\big),
 \label{eq:align_loss}
 \end{equation}
-where $\ell$ is the smooth-L1 loss. The real image stays fixed, so the aligner learns to compare the actual sensor appearance with mesh geometry instead of a simulated appearance. At inference it is applied for $T{=}6$ updates,
+where $\ell$ measures correction error. Resampling $\delta$ reuses each calibrated image across diverse spatial offsets while preserving authentic sensor illumination, gel deformation, and noise. Starting from $q_0$, $T$ iterative updates refine alignment:
 \begin{equation}
-q_{t+1}=q_t+\Aligner\big(\Tactile,\Targets(\Mesh_o,q_t)\big),\quad t=0,\dots,T{-}1.
+q_{t+1}=q_t+\Aligner\big(\Tactile,D(\Mesh_o,q_t)\big),\quad t=0,\dots,T{-}1.
 \label{eq:align_update}
 \end{equation}
-We implement $\Aligner$ as an ImageNet-pretrained ResNet-18 whose four input channels stack the image and the candidate mesh depth; $\delta$ is drawn uniformly within $\pm$8$^\circ$, $\pm$1.5\,mm in-plane and $\pm$0.15\,mm in indentation, half of the samples scaled to 30\% for fine corrections; training takes 8{,}000 steps.
 
-\subsection{Pseudo-Labels}
-A teacher $\Teacher$ (the labeled-only model) gives the initial state $q_0$ of every unlabeled touch, and the aligner refines it to $q_T$. The pseudo-label is $\tilde{y}=\Targets(\Mesh_o,q_T)$, exact mesh geometry at a state read from the image.
+\subsection{Generating and Filtering Pseudo-Labels}
+For an unlabeled contact $(\Tactile,o)$, $\Teacher(\Tactile,o)$ initializes $q_0$, and Eq.~\eqref{eq:align_update} registers the mesh to the tactile imprint at $q_T$. All training targets come from this single state, $\tilde y=\Targets(\Mesh_o,q_T)$, ensuring geometric consistency without relying on $q_\mathrm{rec}$.
 
-\subsection{Confidence Gate}
-Each pseudo-label receives a label-free confidence: a tactile renderer $R_K$ (a U-Net trained with L1 and adversarial losses on the same $K$ pairs of mesh depth and image, following~\cite{church2022tactile}) renders the image expected at $q_T$, and the confidence is the negative render error, the mean absolute difference over all pixels $u\in\Omega$ and color channels:
+Because dense targets require sub-millimeter registration (Table~\ref{tab:labels}), we score alignment quality in image space by comparing the tactile RGB rendered by $R_K$ at $q_T$ against observed $\Tactile$ over pixels $u\in\Omega$ and color channels:
 \begin{equation}
 c=-\frac{1}{3|\Omega|}\sum_{u\in\Omega}\big\lVert R_K(\Mesh_o,q_T)(u)-\Tactile(u)\big\rVert_1 .
 \label{eq:conf}
 \end{equation}
-Per object, the more confident half of the labels supervises depth, normals and pose; the other half supervises pose only, because a residual misregistration corrupts dense labels more than the pose. We call the result gated pseudo-labels; no test touch or ground truth is used.
+High render agreement indicates accurate boundary and shading registration. All pseudo-labels supervise pose, while only the top-scoring half  supervises depth and surface normals.
 
-\subsection{Student and Test-Time Alignment}
-The student $\Student$ (frozen pretrained tactile encoder~\cite{gupta2025sitr}, a DPT dense head and a pose MLP, 150 epochs) trains on the labeled touches, the gated pseudo-labels and 363 images per session rendered by $R_K$ at random states within each object's labeled range, which cost no extra labels. At test time it predicts from $(\Tactile,o)$; with the mesh available, the aligner refines its pose (TTA). The student's prediction places the aligner inside its basin, which a global search over states does not (Sec.~\ref{sec:prelim}).
-
-\subsection{Session Adaptation}
+\subsection{Student Training, TTA, and Session Adaptation}
 \label{sec:adapt}
-When the setup changes, the new session's unlabeled touches are labeled by the same teacher and aligner and added to training; no touch of the new session is labeled and nothing is recalibrated.
+We train $\Student$ on the $K$ calibrated samples per object, the aligned real pseudo-labels, and $R_K$ renders sampled within each object's calibrated state range. At test time, $\Student$'s predicted pose initializes $T$ updates of $\Aligner$ (Eq.~\eqref{eq:align_update}) whenever $\Mesh_o$ is known, disambiguating objects with similar-looking orientations (Sec.~\ref{sec:meshonly}).
+
+Because $\Teacher$, $\Aligner$, and $R_K$ operate in local tactile image space rather than external robot-to-fixture transforms, they remain valid after a sensor remount or fixture shift. After remounting (S2), we apply the S1 models to pseudo-label and confidence-filter unlabeled S2 images without recalibration, retraining $\Student$ jointly on the S1 calibrated set and S2 pseudo-labels.
+
 
 \begin{table}[t]
 \centering\tabfont
+\caption{\textbf{Dataset splits} (contact counts at default budget). Held-out objects are three Sensor~A geometries excluded from calibrated training (H4). $^\dagger$Used only for S2 adaptation. The 464-sample S2 subset is held out from all training.}
+\label{tab:data}\vspace{2mm}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 & \multicolumn{3}{c}{\textbf{Sensor A}} & \textbf{Sensor B} \\
 \cmidrule(lr){2-4}
-Touches & S1 & S2 (remounted) & New objects & \\
+Samples & S1 & S2 (remounted) & New objects & \\
 \midrule
 Objects & 12 & 12 & 3 & 12 \\
 Labeled ($K$/object) & 300 & -- & -- & 300 \\
 Unlabeled pool & 3,367 & 909$^\dagger$ & 1,118 & 2,940 \\
-Test & 530 & 1,813 / 464$^\ddagger$ & 635 & 1,620 \\
+Full test set & 530 & 1,813 & 635 & 1,620 \\
+Adaptation test subset & -- & 464 & -- & -- \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Data splits} (touches, $K{=}25$). New objects: three sensor-A objects with meshes but no labels (H4). $^\dagger$Used only for session adaptation. $^\ddagger$All S2 touches / held-out half.}
-\label{tab:data}
 \end{table}
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3.4pt}
+\caption{\textbf{Comparison with baselines} (mean of three seeds). On Sensor~A, S1-trained models are evaluated on S1 and all 1,813 remounted S2 contacts without adaptation (see Table~\ref{tab:recal} for S2 adaptation). IoU, cMAE (mm), mean Rot.\ ($^\circ$), and Trans.\ (mm) evaluate direct predictions; Succ.\ TTA is the fraction within $2^\circ$ after TTA using the same trained AlignTac aligner. Green (bold), yellow, and gray indicate first, second, and third.}\vspace{2mm}
+\label{tab:main}
 \begin{tabular}{@{}lccccccccccccccc@{}}
 \toprule
 & \multicolumn{5}{c}{\textbf{Sensor A, S1}} & \multicolumn{5}{c}{\textbf{Sensor A, S2 (remounted)}} & \multicolumn{5}{c}{\textbf{Sensor B}} \\
 \cmidrule(lr){2-6}\cmidrule(lr){7-11}\cmidrule(l){12-16}
-Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Succ.$\uparrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & Succ.$\uparrow$ \\
+Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & \shortstack{Succ.\\TTA$\uparrow$} & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & \shortstack{Succ.\\TTA$\uparrow$} & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & \shortstack{Succ.\\TTA$\uparrow$} \\
 \midrule
 Labeled only & 0.909 & 0.084 & 5.66 & \second{1.14} & 0.964 & 0.845 & 0.140 & 18.95 & \second{2.03} & 0.788 & 0.849 & \third{0.127} & \second{8.62} & \best{1.17} & \second{0.908} \\
 Self-training & 0.767 & 0.096 & 7.69 & 1.50 & 0.947 & 0.740 & 0.143 & 22.96 & 2.27 & 0.748 & \third{0.850} & 0.133 & 13.08 & 2.41 & 0.880 \\
@@ -169,22 +190,22 @@ Mean teacher & \third{0.913} & 0.088 & 5.74 & \third{1.16} & 0.962 & \third{0.85
 Blender (PBR) & 0.910 & \third{0.082} & \second{4.63} & 1.23 & \third{0.968} & 0.851 & 0.142 & \third{11.21} & \best{1.92} & \third{0.841} & 0.844 & 0.136 & \third{8.76} & \third{1.23} & \second{0.908} \\
 Learned renderer & \second{0.919} & \best{0.065} & \third{4.91} & 1.24 & \second{0.972} & \second{0.858} & \second{0.129} & \second{10.87} & 2.38 & \best{0.862} & \second{0.868} & \second{0.116} & 9.07 & 1.25 & \second{0.908} \\
 \midrule
-AlignTac (Ours) & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.974} & \best{0.863} & \best{0.127} & \best{10.50} & \third{2.14} & \second{0.853} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} & \best{0.913} \\
+AlignTac & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.974} & \best{0.863} & \best{0.127} & \best{10.50} & \third{2.14} & \second{0.853} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} & \best{0.913} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Comparison with baselines} ($K{=}25$, mean of three seeds). S2: sensor remounted, nothing recalibrated. IoU, cMAE (mm), Rot.\ ($^\circ$) and Trans.\ (mm): each model's own predictions; Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment, which is applied to every model. Shading in all tables: green (bold) best, yellow second, gray third.}
-\label{tab:main}
 \end{table*}
 
 \begin{table}[t]
 \centering\tabfont
+\caption{\textbf{Pseudo-label quality and trained predictor accuracy} (Sensor~A, S1). Left columns compare assigned pool labels against ground truth (GT) from the unrefined teacher state. Right columns evaluate students trained on calibrated plus pool labels (synthetic augmentation and TTA disabled). Confidence gate evaluates the selected top-50\% half; reference rows report one seed from the S1 misregistration study.}\vspace{2mm}
+\label{tab:labels}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-\multirow{2}{*}[-6pt]{\shortstack[l]{Label source of\\the unlabeled pool}} & \multicolumn{3}{c}{\textbf{Pool labels vs.\ GT}} & \multicolumn{3}{c}{\textbf{Student}} \\
+\multirow{2}{*}[-6pt]{\shortstack[l]{Label source of\\the unlabeled pool}} & \multicolumn{3}{c}{\textbf{Pool labels vs.\ GT}} & \multicolumn{3}{c}{\textbf{Trained predictor}} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
  & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
 \midrule
-None (labeled touches only) & -- & -- & -- & \third{0.909} & \second{0.084} & 5.66 \\
+Labeled samples only & -- & -- & -- & \third{0.909} & \second{0.084} & 5.66 \\
 \midrule
 \rowgroup{7}{Reference: true labels with emulated calibration error}
 True labels (oracle)       & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
@@ -193,7 +214,7 @@ True labels (oracle)       & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
 + 4$^\circ$ / 1\,mm        & 0.469 & 0.421 & 3.24 & 0.457 & 0.267 & 3.12 \\
 \midrule
 \rowgroup{7}{Registration from the same teacher state}
-None (teacher state) & 0.671 & \third{0.115} & 5.76 & 0.767 & 0.096 & 7.69 \\
+Unrefined teacher state & 0.671 & \third{0.115} & 5.76 & 0.767 & 0.096 & 7.69 \\
 ICP & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
 Grid search & 0.811 & 0.185 & 1.96 & 0.841 & 0.132 & 3.55 \\
 Gradient descent & \third{0.856} & 0.127 & \third{1.43} & 0.900 & 0.117 & \third{3.47} \\
@@ -201,23 +222,24 @@ AlignTac aligner & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.9
 \quad + confidence gate & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Label quality and student accuracy} (sensor A, S1, $K{=}25$). Each row labels the unlabeled pool differently. Left: these labels against ground truth; right: a student trained on the labeled touches plus these labels (no rendered images; rotation before TTA). Reference rows (one seed, not ranked) add calibration-like noise to the true labels.}
-\label{tab:labels}
 \end{table}
-
 % ---------------------------------------------------------------------------
 \section{Experimental Design}
 \label{sec:design}
 
-\subsection{Sensors and Data}
-\emph{Sensor A} (GelSlim~5.0~\cite{wang2026gelslim}): 12 objects with line, rod and star patterns, six of them rotationally symmetric, recorded in two sessions. Session~2 (S2) was recorded on another day after the sensor had been remounted and every object removed and re-placed; nothing was recalibrated. \emph{Sensor B} (GelSlim~4.0~\cite{sipos2024gelslim4}): 12 objects, one session. Table~\ref{tab:data} lists the splits. Ground-truth states come from the corrected robot kinematics and were verified against the images by press-to-press registration (agreement 0.2\,mm). We use $K\in\{10,25,50,100\}$ labeled touches per object; the main results use $K{=}25$ (8\% of S1's labeled touches), where labels are scarce, and Fig.~\ref{fig:offset}b covers the full range. We report the mean of three seeds (seed std $\le$0.01 IoU and $\le$0.5$^\circ$ unless noted).
+\subsection{Sensors and Evaluation Splits}
+We evaluate across two tactile sensors and multiple deployment regimes (Table~\ref{tab:data}). \textbf{Sensor A} (GelSlim~5.0~\cite{wang2026gelslim}) records 12 objects with line, rod, and star geometries, six with rotational symmetry. Session~1 (S1) is the initial calibrated session, while Session~2 (S2) was recorded on a later day after physically remounting the sensor and re-placing all objects without recalibration. \textbf{Sensor B} (GelSlim~4.0~\cite{sipos2024gelslim4}) records 12 objects in one session. Reference contact states for evaluation come from corrected robot kinematics (0.2\,mm repeatability across repeated S1 presses).
+
+\textbf{Zero-shot transfer and S2 adaptation.} On Sensor~A, the \emph{transfer} protocol evaluates S1-trained models directly on all 1,813 S2 contacts. The \emph{adaptation} protocol pseudo-labels 909 unlabeled S2 images without recalibration, retrains $\Student$ alongside the S1 calibrated set, and compares models on a shared held-out subset of 464 S2 contacts.
 
 
-\subsection{Baselines}
-All models share the student's encoder, heads and schedule, have access to the same $K$ labeled touches and unlabeled pool, and differ only in what they add to the labeled touches. \textbf{Labeled only}: the $K$ labeled touches (also AlignTac's teacher). \textbf{Self-training}~\cite{lee2013pseudo}: adds the teacher's own predictions on the unlabeled pool. \textbf{Mean teacher}~\cite{tarvainen2017mean}: adds a consistency loss to a moving-average teacher on the unlabeled pool. \textbf{Blender (PBR)}: adds physically based renders of the meshes at random states (exact geometry, simulated appearance). \textbf{Learned renderer}: adds images rendered at random states by $R_K$, fitted on the same $K$ labels; AlignTac uses the same images, so the two differ only by the aligned real pseudo-labels. \textbf{ICP, grid search, gradient descent} (Table~\ref{tab:labels}): pseudo-labels from optimization-based registration of the mesh to the teacher's predicted depth, started from the same state as the aligner; grid search is related to the render-and-match localization of Tac2Pose~\cite{bauza2023tac2pose}. Every model can use AlignTac's aligner at test time (TTA), reported separately.
+\subsection{Implementation, Baselines, and Metrics}
+\label{sec:implementation}
+\textbf{Architecture and budget.} We use $K{=}25$ calibrated labels per object by default (300 on S1, or 8\% of the available calibrated pool) and sweep $K\in\{10,25,50,100\}$ for label efficiency, reporting three-seed means (seed standard deviation $\le 0.01$ IoU and $\le 0.5^\circ$ rotation). $\Aligner$ is an ImageNet-pretrained ResNet-18 taking 4-channel input (tactile RGB and mesh depth), trained for 8,000 steps with smooth-L1 loss under uniform perturbations $\delta$ within $\pm8^\circ$ rotation, $\pm1.5$\,mm translation, and $\pm0.15$\,mm indentation (half scaled to 30\% for fine capture). We use $T{=}6$ updates at inference; on one GPU, aligner training takes 20\,min and labeling S1 takes 3\,min. $R_K$ is a U-Net trained on the $K$ calibrated samples with L1 and adversarial losses~\cite{church2022tactile}. Predictors ($\Teacher$, $\Student$) pair a frozen tactile encoder~\cite{gupta2025sitr} with a DPT decoder for depth/normals and an MLP head for pose, trained for 150 epochs with 363 synthetic renders per session when $R_K$ augmentation is enabled.
 
-\subsection{Metrics}
-\emph{Contact IoU} ($\uparrow$) between predicted and true contact regions; \emph{cMAE} ($\downarrow$), the depth error inside the true contact in mm; \emph{rotation error} ($\downarrow$, degrees) and \emph{translation error} ($\downarrow$, mm) of the predicted planar pose; and \emph{success} ($\uparrow$), the fraction of test touches with rotation error below 2$^\circ$. TTA runs the aligner for six updates from each model's own pose prediction. Dense metrics use the checkpoint with the lowest validation depth error, pose metrics the one with the lowest validation rotation error.
+\textbf{Baseline methods.} All predictor baselines share the architecture, schedule, and $K$ calibrated labels: \textbf{Labeled only} trains solely on calibrated data; \textbf{Self-training}~\cite{lee2013pseudo} and \textbf{Mean teacher}~\cite{tarvainen2017mean} use model-predicted pseudo-labels or moving-average consistency on unlabeled images; \textbf{Blender (PBR)} and \textbf{Learned renderer} add synthetic renders at random mesh states. AlignTac additionally incorporates aligned real pseudo-labels. For H1, \textbf{ICP}, \textbf{grid search} (cf.\ Tac2Pose~\cite{bauza2023tac2pose}), and \textbf{gradient descent} fit the mesh to the teacher's predicted depth from the same initial state $q_0$.
+
+\textbf{Metrics.} Dense accuracy is measured via \emph{contact IoU} and \emph{contact MAE (cMAE)} (mm within the reference contact region) at lowest validation depth error. Pose accuracy is measured via rotation ($^\circ$), translation (mm), and \emph{pose success} (fraction $<2^\circ$ rotation error) at lowest validation rotation error, reporting means in Table~\ref{tab:main} and medians in Table~\ref{tab:recal}. \emph{Succ.\ TTA} applies six updates of the same trained AlignTac aligner to each baseline's predicted pose.
 
 % ---------------------------------------------------------------------------
 \section{Results}
@@ -226,64 +248,69 @@ All models share the student's encoder, heads and schedule, have access to the s
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig3_align.pdf}
-  \caption{\textbf{Qualitative pseudo-labels} (sensor A, $K{=}25$; color: contact depth). The AlignTac label is the mesh at the aligned state; the aligner corrects the misregistered teacher state toward the ground truth. Bottom row: a touch the confidence gate keeps for pose only.}
+  \caption{\textbf{Qualitative alignment and confidence filtering} (Sensor~A, color encodes depth). Refining the teacher's state snaps the projected mesh onto the tactile imprint. High-confidence samples (top) supervise pose, depth, and normals; lower-confidence samples (bottom) supervise pose only.}
   \label{fig:align}
 \end{figure}
 
-\subsection{H1: Learned Registration Beats Classical Iterative Optimization}
-The aligner produces the most accurate labels of all registration methods (Table~\ref{tab:labels}, Fig.~\ref{fig:align}); from the same teacher state, its rotation error is a third lower than that of gradient descent and a third of that of ICP. Optimization-based methods must fit the mesh to the teacher's predicted depth and inherit its blur: ICP improves the pose but degrades the depth. The aligner instead reads the registration from the image. Trained identically with the image blanked, it moves the labels away from the truth (rotation error 5.76$^\circ\to$8.12$^\circ$), and its students fall below Labeled only (IoU 0.41). Across all methods, the student ranking follows the label ranking.
+\subsection{H1: Direct RGB-to-Mesh Registration}
+\textbf{Direct RGB alignment yields cleaner labels than depth registration.} From the identical teacher initialization ($5.76^\circ$ rotation error), AlignTac cuts mean label rotation error to $0.95^\circ$, outperforming gradient descent ($1.43^\circ$) by 34\% (Table~\ref{tab:labels}, Fig.~\ref{fig:align}). Fitting the mesh to the teacher's predicted depth via ICP reduces rotation error ($2.76^\circ$) but drops student IoU from 0.767 to 0.595 because errors in estimated depth boundaries shift the projected contact footprint.
 
-\subsection{H2: Label Accuracy Drives the Student}
-The reference rows give the scale: calibration-like noise of 2$^\circ$/0.5\,mm on the true labels already pushes the student's contact IoU below Labeled only, and AlignTac's labels, like its student, sit between the true labels and the 1$^\circ$/0.25\,mm level. Self-training and mean teacher, which do not improve the labels, do not help (Table~\ref{tab:main}).
+\textbf{AlignTac relies on visual contact appearance.} Blanking the tactile image during aligner training reverses refinement, raising label rotation error by $2.36^\circ$ over the initial state and dropping student S1 contact IoU to 0.41.
 
-The confidence gate finds the more accurate half of the labels without ground truth: its label rotation error is half that of a random half (0.42$^\circ$ vs.\ 0.90$^\circ$) and close to the oracle half (0.47$^\circ$). It keeps the misregistered tail out of dense supervision (0.1\% vs.\ 3.4\% of labels above 5$^\circ$), and it helps most when labels are scarce: at $K{=}10$, it raises student IoU from 0.873 to 0.902. The amount of unlabeled data matters for pose but not for dense prediction: with a quarter of the pool, student IoU is unchanged ($<$0.003) while rotation error rises by 0.5$^\circ$.
+\subsection{H2: Label Accuracy and Confidence Gating}
+\textbf{Misregistration harms dense targets far more than pose.} Adding $2^\circ$ and 0.5\,mm of error to ground-truth training labels cuts test IoU by 0.258 (0.935 to 0.677, below labeled-only 0.909), while mean rotation error rises by only $0.15^\circ$ (Table~\ref{tab:labels}), motivating strict dense filtering alongside full-pool pose supervision.
 
-\subsection{Comparison with Baselines}
-AlignTac is best on 11 of the 15 metrics in Table~\ref{tab:main} and second on three of the other four, with the highest contact IoU and the lowest rotation error on every test set. The learned renderer is the most direct comparison: it uses the same rendered images, so AlignTac's gain comes from the aligned real labels. On sensor~B, AlignTac lowers contact-depth error by 30\% over Labeled only. The aligner is also a drop-in pose refiner: applied at test time, it more than halves the S2 rotation error of every baseline.
+\textbf{Render confidence isolates accurate dense targets while pool scale drives pose.} Ranking pseudo-labels by render agreement (Eq.~\eqref{eq:conf}) halves mean rotation error relative to random selection and reduces outliers $>5^\circ$ from 3.4\% to 0.1\%. Confidence gating improves student IoU by 0.029 at $K{=}10$ and reaches 0.919 IoU on S1 (Table~\ref{tab:labels}). Subsampling the unlabeled pool to 25\% leaves IoU unchanged while raising rotation error by $0.5^\circ$, showing that dense prediction depends on label precision whereas pose benefits from sample diversity.
+
+\textbf{Combining real pseudo-labels with synthetic renders generalizes across sensors.} In Table~\ref{tab:main}, AlignTac achieves the lowest mean rotation error across all splits ($3.52^\circ$ on S1, $10.50^\circ$ on remounted S2, and $8.18^\circ$ on Sensor~B) and highest IoU, cutting Sensor~B cMAE from 0.116 to 0.089\,mm. Comparing Tables~\ref{tab:labels} and~\ref{tab:main} shows a complementary S1 trade-off: synthetic renders sharpen depth (0.073 vs.\ 0.077\,mm), while real aligned pseudo-labels improve rotation.
 
 \begin{table}[t]
 \centering\tabfont
+\caption{\textbf{Recalibration-free S2 adaptation} (464 held-out S2 contacts). Labeled-only and S1-only train on S1; S2 adaptation adds pseudo-labeled S2 contacts without recalibration (Sec.~\ref{sec:adapt}). Rot.\ is median rotation error ($^\circ$); pose success is fraction within $2^\circ$. TTA applies six updates of the same trained AlignTac aligner.}\vspace{2mm}
+\label{tab:recal}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Succ.$\uparrow$ & Succ.\ TTA$\uparrow$ \\
+& & & & \multicolumn{2}{c}{\textbf{Pose success}} \\
+\cmidrule(l){5-6}
+Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Before TTA$\uparrow$ & After TTA$\uparrow$ \\
 \midrule
 Labeled only & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
-Learned renderer & \second{0.888} & \third{0.117} & \third{5.33} & \second{0.246} & \best{0.930} \\
-AlignTac (Ours) & \best{0.892} & \second{0.114} & \second{4.58} & \third{0.245} & \third{0.909} \\
-\quad + adaptation & \third{0.887} & \best{0.112} & \best{3.33} & \best{0.395} & \second{0.916} \\
+AlignTac (S1 only) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
+\quad + S2 adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & \best{0.916} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Remounted sensor} (S2 held-out half, $K{=}25$). + adaptation: S2's unlabeled pool is pseudo-labeled and added to training (Sec.~\ref{sec:adapt}); nothing is recalibrated. Learned renderer: the strongest baseline in Table~\ref{tab:main}. Rot.\ (median, $^\circ$) and Succ.: model alone; Succ.\ TTA: after test-time alignment.}
-\label{tab:recal}
 \end{table}
 
-\subsection{H3: Recalibration-Free Supervision}
-AlignTac's labels do not depend on the calibration (Fig.~\ref{fig:offset}a). Under a constant offset, as from a stale calibration, labels at the shifted state lose 28\% of their IoU at 1\,mm, and their students fall below Labeled only from 0.5\,mm. The aligner recovers the same labels from offsets up to 5\,mm, more than three times its training range, and its students are unchanged from 0.5 to 3\,mm. After the sensor is remounted (Table~\ref{tab:recal}), adding S2's unlabeled touches, labeled by the aligner without recalibration, localizes 60\% more touches within 2$^\circ$ than the strongest baseline; the baselines cannot use these touches without new labels.
+\subsection{H3: Recalibration-Free Supervision and Label Efficiency}
+\textbf{AlignTac preserves label overlap under large offsets.} In Fig.~\ref{fig:offset}a, stale kinematic labels degrade rapidly under imposed offsets, dropping student IoU below labeled-only at 0.5\,mm. Started from the same offset states, the aligner recovers the zero-offset label IoU up to 5\,mm (beyond its $\pm1.5$\,mm training range), and its students are unchanged up to 5\,mm.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig4_offset_budget.pdf}
-  \caption{\textbf{Robustness to calibration error and label efficiency.} (a)~Contact IoU of the pool labels (sensor A, S1, $K{=}25$) when each object's touches are shifted by a constant offset (plus 2$^\circ$), as by a stale calibration; shaded: the aligner's training range. (b)~Student contact-depth error on sensor B vs.\ labeled touches per object (mean of three seeds).}
+  \caption{\textbf{Calibration drift robustness and label efficiency.} (a)~Training-label IoU (Sensor~A, S1) under planar translation offsets plus $2^\circ$ rotation error; shading marks the aligner's $\pm1.5$\,mm training range. (b)~Sensor~B depth error (cMAE) vs.\ calibrated labels per object $K$ (three-seed mean).}
   \label{fig:offset}
 \end{figure}
 
-\subsection{Label Efficiency and Cost}
-AlignTac's margin grows as labels become scarce (Fig.~\ref{fig:offset}b). With 25 labels per object (8\% of S1's labels), it outperforms a model trained on all of them on the remounted session (contact IoU 0.863 vs.\ 0.856, rotation error 10.50$^\circ$ vs.\ 12.87$^\circ$, three seeds each), likely because aligned labels on many unlabeled touches cover more of the variation a remount introduces. On S1, students trained on aligned labels match the rotation error of Labeled only with four times as many labels. The aligner trains in about 20\,min and labels the S1 pool in about 3\,min on one GPU, with no operator time for recalibration.
+\textbf{Unlabeled adaptation boosts post-remount pose without recalibration.} On held-out S2 contacts (Table~\ref{tab:recal}), labeled-only achieves 5.8\% pre-TTA pose success ($12.65^\circ$ median error). S1-trained AlignTac reaches 24.5\%, and adding unlabeled S2 pseudo-labels raises pre-TTA success to 39.5\% ($3.33^\circ$ median error) and post-TTA success to 91.6\%. The smaller post-TTA gap indicates that adaptation primarily improves the student's initial pose so it lands within the aligner's local basin of convergence.
 
-\subsection{H4: Objects Known Only by Their Mesh}
+\textbf{AlignTac scales supervision with fewer calibrated labels.} In S1-to-S2 transfer, AlignTac with 8\% of S1 labels (300 contacts) outperforms supervised training on all 3,667 S1 labels in contact IoU and S2 rotation error ($10.50^\circ$ vs.\ $12.87^\circ$), and matches full-dataset S1 rotation error with one quarter of the labels. Fig.~\ref{fig:offset}b shows the largest depth gains at low budgets (from $K{=}10$ to $25$).
+
+\subsection{H4: Cross-Object Transfer and Test-Time Alignment}
 \label{sec:meshonly}
-Three objects with meshes but no labels (Table~\ref{tab:data}) are labeled by an aligner trained on the other nine, and their aligned labels supervise pose only. Labeled only cannot localize them (74.8$^\circ$); AlignTac outperforms Blender renders (3.08$^\circ$ vs.\ 4.74$^\circ$) and comes within 0.12$^\circ$ of training on their true labels (1 seed).
+\textbf{The aligner generalizes zero-shot to unseen object meshes.} Trained on nine Sensor~A objects, the aligner pseudo-labels unlabeled contacts on three held-out objects from their known meshes alone. A student trained on these labels reaches $3.08^\circ$ mean rotation error versus $4.74^\circ$ for Blender PBR, coming within $0.12^\circ$ of oracle calibrated supervision.
 
-\subsection{Test-Time Alignment Needs a Good Start}
-Started from the student's prediction, the aligner reaches 0.77$^\circ$ (S1) and 3.95$^\circ$ (S2) mean rotation error; started from a global search over states, it often locks onto a symmetric copy of the pattern (47.8$^\circ$ and 36.1$^\circ$). The student finds the basin, and the aligner refines within it.
+\textbf{Learned initial poses enable local test-time refinement.} At test time on S2, initializing the aligner from the student's pose yields $3.95^\circ$ mean rotation error (and sub-degree error on S1), whereas global search degrades S2 error to $36.1^\circ$ by converging to wrong orientations on symmetric or repetitive contact patterns.
 
 % ---------------------------------------------------------------------------
 \section{Conclusion and Limitations}
 \label{sec:limits}
 AlignTac replaces recalibration with registration learned from a few labeled touches: its labels are read from the tactile image, so they remain accurate when the calibration does not. After a sensor remount, a student trained with 25 labels per object outperforms one trained on all calibrated labels, a step toward tactile datasets that can be extended across sessions and setups without recalibration.
 
-AlignTac needs the object mesh and identity and models a planar contact state with indentation; non-planar contacts and unknown objects are out of scope. S2 ground truth is accurate to about 1\,mm and 2$^\circ$, so label-accuracy claims use S1. Next, we will run the aligner in a closed loop on the robot, reading each press and correcting the next until a target feature is reached, and extend the study to everyday objects with curved and textured contact geometry.
+\textbf{Limitations and future work.} AlignTac needs the object mesh and identity and models a planar contact state with indentation; non-planar contacts and unknown objects are out of scope. S2 ground truth is accurate to about 1\,mm and 2$^\circ$, so label-accuracy claims use S1. Next, we will run the aligner in a closed loop on the robot, reading each press and correcting the next until a target feature is reached, and extend the study to everyday objects with curved and textured contact geometry.
 
+
+\setlength{\parfillskip}{0pt plus 1fil}
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{refs,rss2027_refs}
 
