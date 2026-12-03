@@ -13,7 +13,7 @@ plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix
                      "pdf.fonttype": 42})
 BLUE, ORANGE, AQUA, YELLOW, GRAY, INK, SOFT = "#257de0", "#f47230", "#00b894", "#f2a600", "#8a8a8a", "#222222", "#6b6b6b"
 
-fig, (a, b) = plt.subplots(1, 2, figsize=(3.45, 1.42))
+fig, (a, b) = plt.subplots(1, 2, figsize=(3.425, 1.42))
 
 # (a) controlled calibration offset (sensor A, K = 25, S1 test, 3 seeds)
 off = [0.5, 1, 2, 3]
@@ -41,7 +41,7 @@ b.set_xscale("log"); b.set_xticks(K); b.set_xticklabels([str(k) for k in K]); b.
 b.set_xlim(8.5, 118); b.set_ylim(0.045, 0.2)
 b.set_xlabel("labeled touches per object $K$", labelpad=1); b.set_ylabel("sensor-B cMAE (mm) $\\downarrow$", labelpad=1)
 b.set_title("(b) label budget", fontsize=7, pad=3)
-b.legend(fontsize=5.6, frameon=False, loc="upper right", handlelength=2.2, borderaxespad=0.2, labelspacing=0.25)
+b.legend(fontsize=5.6, frameon=False, loc="upper right", bbox_to_anchor=(1.02, 1.06), handlelength=1.9, handletextpad=0.5, borderaxespad=0.0, labelspacing=0.25)
 
 for ax in (a, b):
     ax.grid(True, axis="y", color="#e3e3e3", lw=0.4); ax.set_axisbelow(True)
