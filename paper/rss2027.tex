@@ -3,7 +3,7 @@
 \usepackage[numbers]{natbib}
 \usepackage{multicol}
 \usepackage[bookmarks=true,hidelinks]{hyperref}
-\usepackage{graphicx,amsmath,amssymb,booktabs,multirow,xcolor}
+\usepackage{graphicx,amsmath,amssymb,booktabs,multirow,xcolor,colortbl}
 \input{notation}
 
 \pdfinfo{
@@ -23,8 +23,10 @@
   \else\RSSOrigMakeCaption{#1}{#2}\fi}
 \makeatother
 \newcommand{\tabfont}{\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{0.95}}
-\newcommand{\best}[1]{\textbf{#1}}
-\newcommand{\second}[1]{\underline{#1}}
+\definecolor{TableFirst}{RGB}{192,226,202}
+\definecolor{TableSecond}{RGB}{255,245,179}
+\newcommand{\best}[1]{\cellcolor{TableFirst}\textbf{#1}}
+\newcommand{\second}[1]{\cellcolor{TableSecond}#1}
 \newcommand{\rowgroup}[2]{\multicolumn{#1}{@{}l}{\textit{#2}}\\}
 % Draft notes for the authors; \renewcommand{\note}[1]{} before submission.
 \newcommand{\note}[1]{\textcolor{red}{[#1]}}
@@ -160,7 +162,7 @@ Learned renderer  & \second{0.919} & \best{0.065} & 4.91 & 1.24 & \second{0.972}
 AlignTac (Ours)   & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.974} & \best{0.863} & \best{0.127} & \best{10.50} & 2.14 & \second{0.853} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} & \best{0.913} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Students trained with $K{=}25$ labeled touches per object.} S1: 530 test touches; S2: all 1,813 touches of the session recorded after remounting the sensor, none used in training and nothing recalibrated; sensor B: 1,620 test touches. IoU, cMAE (mm), Rot.\ (mean rotation error, $^\circ$) and Trans.\ (mean translation error, mm) are of the student alone; Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment with AlignTac's aligner, which is given to every model. Bold: best; underlined: second best.}
+\caption{\textbf{Students trained with $K{=}25$ labeled touches per object.} S1: 530 test touches; S2: all 1,813 touches of the session recorded after remounting the sensor, none used in training and nothing recalibrated; sensor B: 1,620 test touches. IoU, cMAE (mm), Rot.\ (mean rotation error, $^\circ$) and Trans.\ (mean translation error, mm) are of the student alone; Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment with AlignTac's aligner, which is given to every model. Green and bold: best; yellow: second best.}
 \label{tab:main}
 \end{table*}
 
@@ -172,7 +174,7 @@ AlignTac (Ours)   & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & 
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
 Label source & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
 \midrule
-None (Labeled only)        & --    & --    & --   & 0.909 & 0.084 & 5.66 \\
+None (Labeled only)        & --    & --    & --   & 0.909 & \second{0.084} & 5.66 \\
 \midrule
 \rowgroup{7}{Exact labels with emulated calibration error}
 Exact (oracle)             & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
@@ -185,11 +187,11 @@ Teacher prediction         & 0.671 & 0.115 & 5.76 & 0.767 & 0.096 & 7.69 \\
 ICP                        & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
 Grid search                & 0.811 & 0.185 & 1.96 & 0.841 & 0.132 & 3.55 \\
 Gradient descent           & 0.856 & 0.127 & 1.43 & 0.900 & 0.117 & 3.47 \\
-AlignTac aligner           & 0.897 & 0.097 & 0.95 & 0.913 & 0.085 & \best{3.12} \\
-\quad + confidence gate    & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & 3.18 \\
+AlignTac aligner           & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.913} & 0.085 & \best{3.12} \\
+\quad + confidence gate    & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Label accuracy determines student accuracy} (sensor A, $K{=}25$, S1). Left: pseudo-labels vs.\ ground truth on the unlabeled pool. Right: the student trained on them (no rendered images), on the test touches (rotation before TTA). Noise rows: exact labels with Gaussian state noise, emulating calibration error (1 seed).}
+\caption{\textbf{Label accuracy determines student accuracy} (sensor A, $K{=}25$, S1). Left: pseudo-labels vs.\ ground truth on the unlabeled pool. Right: the student trained on them (no rendered images), on the test touches (rotation before TTA). Noise rows: exact labels with Gaussian state noise, emulating calibration error (1 seed). Green and bold: best; yellow: second best, excluding the exact and noisy labels.}
 \label{tab:labels}
 \end{table}
 
@@ -235,12 +237,12 @@ AlignTac is best on 11 of the 15 metrics in Table~\ref{tab:main} and second best
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Succ.$\uparrow$ & Succ.\ TTA$\uparrow$ \\
 \midrule
 Labeled only       & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
-Learned renderer   & 0.888 & 0.117 & 5.33 & 0.246 & \best{0.930} \\
-AlignTac (Ours)    & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
-\quad + adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & 0.916 \\
+Learned renderer   & \second{0.888} & 0.117 & 5.33 & \second{0.246} & \best{0.930} \\
+AlignTac (Ours)    & \best{0.892} & \second{0.114} & \second{4.58} & 0.245 & 0.909 \\
+\quad + adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & \second{0.916} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Remounted sensor, no recalibration} (sensor A, $K{=}25$). The 464 touches of S2's held-out half; + adaptation: S2's other touches pseudo-labeled and added, no recalibration. Rot.: median of the student alone; Succ.: fraction with rotation error $<2^\circ$.}
+\caption{\textbf{Remounted sensor, no recalibration} (sensor A, $K{=}25$). The 464 touches of S2's held-out half; + adaptation: S2's other touches pseudo-labeled and added, no recalibration. Rot.: median of the student alone; Succ.: fraction with rotation error $<2^\circ$. Green and bold: best; yellow: second best.}
 \label{tab:recal}
 \end{table}
 
