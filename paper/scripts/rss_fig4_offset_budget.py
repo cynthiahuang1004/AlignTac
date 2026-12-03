@@ -20,6 +20,7 @@ off = [0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9
 stale = [0.807, 0.804, 0.741, 0.659, 0.579, 0.436, 0.321, 0.196, 0.144, 0.117, 0.108, 0.100, 0.093, 0.088, 0.083, 0.078, 0.074, 0.071, 0.068, 0.066]
 align = [0.907, 0.907, 0.907, 0.907, 0.907, 0.907, 0.907, 0.906, 0.906, 0.904, 0.888, 0.867, 0.812, 0.745, 0.673, 0.605, 0.525, 0.458, 0.394, 0.346]
 a.axvspan(0, 1.5, color="#dcdcdc", lw=0, zorder=0)
+a.text(0.45, 0.03, "training range", color=SOFT, fontsize=5.3, rotation=90, ha="center", va="bottom")  # aligner training perturbation (+-1.5 mm)
 a.plot(off, align, color=BLUE, lw=1.4, marker="o", ms=2.6, mec="white", mew=0.4, zorder=3)
 a.plot(off, stale, color=YELLOW, lw=1.4, marker="s", ms=2.4, mec="white", mew=0.4, ls=(0, (4, 1.5)), zorder=3)
 a.text(4.6, 0.95, "AlignTac labels", color=INK, fontsize=6.5, va="bottom", ha="center")
