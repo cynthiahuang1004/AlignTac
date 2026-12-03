@@ -172,7 +172,7 @@ Learned renderer & \second{0.919} & \best{0.065} & \third{4.91} & 1.24 & \second
 AlignTac (Ours) & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.974} & \best{0.863} & \best{0.127} & \best{10.50} & \third{2.14} & \second{0.853} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} & \best{0.913} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Comparison with baselines} ($K{=}25$). S2: sensor remounted, nothing recalibrated. Rot.\ and Trans.: mean error of the student ($^\circ$, mm); Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment, which is applied to every model. Shading in all tables: green (bold) best, yellow second, gray third.}
+\caption{\textbf{Comparison with baselines} ($K{=}25$, mean of three seeds). S2: sensor remounted, nothing recalibrated. IoU, cMAE (mm), Rot.\ ($^\circ$) and Trans.\ (mm): each model's own predictions; Succ.: fraction of touches with rotation error $<2^\circ$ after test-time alignment, which is applied to every model. Shading in all tables: green (bold) best, yellow second, gray third.}
 \label{tab:main}
 \end{table*}
 
@@ -201,7 +201,7 @@ AlignTac aligner & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.9
 \quad + confidence gate & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Label quality and student accuracy} (sensor A, S1, $K{=}25$). Each row labels the unlabeled pool differently. Left: label accuracy; right: the student trained on these labels (no rendered images; rotation before TTA). Reference rows (not ranked) add calibration-like noise to the true labels (1 seed).}
+\caption{\textbf{Label quality and student accuracy} (sensor A, S1, $K{=}25$). Each row labels the unlabeled pool differently. Left: these labels against ground truth; right: a student trained on the labeled touches plus these labels (no rendered images; rotation before TTA). Reference rows (one seed, not ranked) add calibration-like noise to the true labels.}
 \label{tab:labels}
 \end{table}
 
@@ -226,7 +226,7 @@ All models share the student's encoder, heads and schedule, have access to the s
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig3_align.pdf}
-  \caption{\textbf{Qualitative pseudo-labels} (sensor A). The mesh at the aligned state is the AlignTac label. Bottom row: a lower-quartile touch, whose label the confidence gate restricts to pose.}
+  \caption{\textbf{Qualitative pseudo-labels} (sensor A, $K{=}25$; color: contact depth). The AlignTac label is the mesh at the aligned state; the aligner corrects the misregistered teacher state toward the ground truth. Bottom row: a touch the confidence gate keeps for pose only.}
   \label{fig:align}
 \end{figure}
 
@@ -253,7 +253,7 @@ AlignTac (Ours) & \best{0.892} & \second{0.114} & \second{4.58} & \third{0.245} 
 \quad + adaptation & \third{0.887} & \best{0.112} & \best{3.33} & \best{0.395} & \second{0.916} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Remounted sensor} (S2 held-out half, $K{=}25$). + adaptation: S2's unlabeled pool is pseudo-labeled and added to training (Sec.~\ref{sec:adapt}); nothing is recalibrated. Rot.\ (median) and Succ.: student alone; Succ.\ TTA: after test-time alignment.}
+\caption{\textbf{Remounted sensor} (S2 held-out half, $K{=}25$). + adaptation: S2's unlabeled pool is pseudo-labeled and added to training (Sec.~\ref{sec:adapt}); nothing is recalibrated. Learned renderer: the strongest baseline in Table~\ref{tab:main}. Rot.\ (median, $^\circ$) and Succ.: model alone; Succ.\ TTA: after test-time alignment.}
 \label{tab:recal}
 \end{table}
 
@@ -263,7 +263,7 @@ AlignTac's labels do not depend on the calibration (Fig.~\ref{fig:offset}a). Und
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig4_offset_budget.pdf}
-  \caption{\textbf{Robustness to calibration error and label efficiency.} (a)~Label IoU when each object's unlabeled touches are shifted by a constant offset (plus 2$^\circ$), as by a stale calibration; shaded: the aligner's training range. (b)~Sensor-B contact-depth error vs.\ labeled touches per object.}
+  \caption{\textbf{Robustness to calibration error and label efficiency.} (a)~Contact IoU of the pool labels (sensor A, S1, $K{=}25$) when each object's touches are shifted by a constant offset (plus 2$^\circ$), as by a stale calibration; shaded: the aligner's training range. (b)~Student contact-depth error on sensor B vs.\ labeled touches per object (mean of three seeds).}
   \label{fig:offset}
 \end{figure}
 
