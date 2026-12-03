@@ -170,9 +170,9 @@ AlignTac (Ours)   & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & 
 \centering\tabfont
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-& \multicolumn{3}{c}{\textbf{Pseudo-labels}} & \multicolumn{3}{c}{\textbf{Student}} \\
+& \multicolumn{3}{c}{\textbf{Pool labels vs.\ GT}} & \multicolumn{3}{c}{\textbf{Student}} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
-Label source & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
+Labels on the pool & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
 \midrule
 None (Labeled only)        & --    & --    & --   & 0.909 & \second{0.084} & 5.66 \\
 \midrule
@@ -191,7 +191,7 @@ AlignTac aligner           & \second{0.897} & \second{0.097} & \second{0.95} & \
 \quad + confidence gate    & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{Label accuracy determines student accuracy} (sensor A, $K{=}25$, S1). Left: pseudo-labels vs.\ ground truth on the unlabeled pool. Right: the student trained on them (no rendered images), on the test touches (rotation before TTA). Noise rows: exact labels with Gaussian state noise, emulating calibration error (1 seed). Green and bold: best; yellow: second best, excluding the exact and noisy labels.}
+\caption{\textbf{Label accuracy determines student accuracy} (sensor A, $K{=}25$, S1). Rows differ only in the labels on the unlabeled pool; each student also uses the labeled touches (no rendered images). Left: pool labels vs.\ ground truth. Right: student on the test touches (rotation before TTA). Noise rows: exact labels with Gaussian state noise, emulating calibration error (1 seed). Green and bold: best; yellow: second best, excluding the exact and noisy labels.}
 \label{tab:labels}
 \end{table}
 
@@ -257,7 +257,7 @@ AlignTac's labels do not depend on the calibration. Fig.~\ref{fig:offset}a isola
 \end{figure}
 
 \subsection{Label Budget}
-On sensor B (Fig.~\ref{fig:offset}b), AlignTac achieves the lowest contact-depth error of all methods at every $K$, and its margin grows as labels become scarce (25\% below the learned renderer at $K{=}10$).
+On sensor B (Fig.~\ref{fig:offset}b), AlignTac has the lowest contact-depth error at every $K$, and its margin grows as labels become scarce (25\% below the learned renderer at $K{=}10$).
 
 \subsection{Label Efficiency and Cost}
 With 25 labels per object (8\% of the 3,667 labeled touches of S1), AlignTac outperforms a model trained on all of them on the remounted session: contact IoU 0.863 vs.\ 0.856, cMAE 0.127 vs.\ 0.131\,mm and rotation error 10.50$^\circ$ vs.\ 12.87$^\circ$ (three seeds each). A likely reason is that calibrated labels describe the session in which they were recorded, whereas aligned labels on many unlabeled touches, together with the rendered images, cover more of the variation that a remount introduces. On S1, the aligned labels give the rotation error of Labeled only with four times as many labels (3.12$^\circ$ vs.\ 3.15$^\circ$ at $K{=}100$). The cost is small: the aligner trains in about 20\,min and labels the 3,367-touch pool in about 3\,min on one GPU, with no operator time for recalibration.
