@@ -149,7 +149,7 @@ High render agreement indicates accurate boundary and shading registration. All 
 
 \subsection{Student Training, TTA, and Session Adaptation}
 \label{sec:adapt}
-We train $\Student$ on the $K$ calibrated samples per object, the aligned real pseudo-labels, and $R_K$ renders sampled within each object's calibrated state range. At inference, AlignTac refines the student's pose by \emph{test-time alignment} (TTA): $\Aligner$ applies $T$ updates (Eq.~\eqref{eq:align_update}) from the predicted pose against $\Mesh_o$. TTA only runs the trained aligner forward, updates no weights, and can refine any predictor's pose (Sec.~\ref{sec:meshonly}).
+We train $\Student$ on the $K$ calibrated samples per object, the aligned real pseudo-labels, and $R_K$ renders sampled within each object's calibrated state range. At inference, AlignTac refines the student's pose by \emph{test-time alignment} (TTA): $\Aligner$ applies $T$ updates (Eq.~\eqref{eq:align_update}) from the predicted pose against $\Mesh_o$. TTA runs the trained aligner forward without updating weights and changes only the pose; depth and normals remain the student's. It can refine any predictor's pose (Sec.~\ref{sec:meshonly}).
 
 Because $\Teacher$, $\Aligner$, and $R_K$ operate in local tactile image space rather than external robot-to-fixture transforms, they remain valid after a sensor remount or fixture shift. After remounting (S2), we apply the S1 models to pseudo-label and confidence-filter unlabeled S2 images without recalibration, retraining $\Student$ jointly on the S1 calibrated set and S2 pseudo-labels.
 
@@ -175,7 +175,7 @@ Adaptation test subset & -- & 464 & -- & -- \\
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3.4pt}
-\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. The last row adds TTA, which refines pose only (not ranked; all models: Fig.~\ref{fig:tta}). Green (bold), yellow, gray: top three.}\vspace{2mm}
+\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. AlignTac + TTA: student depth/normals, TTA-refined pose (all models: Fig.~\ref{fig:tta}). Green (bold), yellow, gray: top three.}\vspace{2mm}
 \label{tab:main}
 \begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
@@ -183,14 +183,14 @@ Adaptation test subset & -- & 464 & -- & -- \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ \\
 \midrule
-Labeled only & 0.909 & 0.084 & 5.66 & \second{1.14} & 0.845 & 0.140 & 18.95 & \second{2.03} & 0.849 & \third{0.127} & \second{8.62} & \best{1.17} \\
+Labeled only & 0.909 & 0.084 & 5.66 & \third{1.14} & 0.845 & 0.140 & 18.95 & \third{2.03} & 0.849 & \third{0.127} & \third{8.62} & \second{1.17} \\
 Self-training & 0.767 & 0.096 & 7.69 & 1.50 & 0.740 & 0.143 & 22.96 & 2.27 & \third{0.850} & 0.133 & 13.08 & 2.41 \\
-Mean teacher & \third{0.913} & 0.088 & 5.74 & \third{1.16} & \third{0.855} & \third{0.138} & 18.23 & 2.15 & 0.831 & 0.191 & 10.48 & 1.43 \\
-Blender (PBR) & 0.910 & \third{0.082} & \second{4.63} & 1.23 & 0.851 & 0.142 & \third{11.21} & \best{1.92} & 0.844 & 0.136 & \third{8.76} & \third{1.23} \\
-Learned renderer & \second{0.919} & \best{0.065} & \third{4.91} & 1.24 & \second{0.858} & \second{0.129} & \second{10.87} & 2.38 & \second{0.868} & \second{0.116} & 9.07 & 1.25 \\
+Mean teacher & \third{0.913} & 0.088 & 5.74 & 1.16 & \third{0.855} & \third{0.138} & 18.23 & 2.15 & 0.831 & 0.191 & 10.48 & 1.43 \\
+Blender (PBR) & 0.910 & \third{0.082} & \third{4.63} & 1.23 & 0.851 & 0.142 & 11.21 & \second{1.92} & 0.844 & 0.136 & 8.76 & 1.23 \\
+Learned renderer & \second{0.919} & \best{0.065} & 4.91 & 1.24 & \second{0.858} & \second{0.129} & \third{10.87} & 2.38 & \second{0.868} & \second{0.116} & 9.07 & 1.25 \\
 \midrule
-AlignTac & \best{0.923} & \second{0.073} & \best{3.52} & \best{0.98} & \best{0.863} & \best{0.127} & \best{10.50} & \third{2.14} & \best{0.895} & \best{0.089} & \best{8.18} & \second{1.18} \\
-AlignTac + TTA (ours) & -- & -- & 0.87 & 0.37 & -- & -- & 4.95 & 1.13 & -- & -- & 1.80 & 0.33 \\
+AlignTac & \best{0.923} & \second{0.073} & \second{3.52} & \second{0.98} & \best{0.863} & \best{0.127} & \second{10.50} & 2.14 & \best{0.895} & \best{0.089} & \second{8.18} & \third{1.18} \\
+AlignTac + TTA (ours) & \best{0.923} & \second{0.073} & \best{0.87} & \best{0.37} & \best{0.863} & \best{0.127} & \best{4.95} & \best{1.13} & \best{0.895} & \best{0.089} & \best{1.80} & \best{0.33} \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -248,7 +248,7 @@ We evaluate across two tactile sensors and multiple deployment regimes (Table~\r
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig3_align.pdf}
-  \caption{\textbf{Qualitative alignment and confidence filtering} (Sensor~A, color encodes depth). Refining the teacher's state snaps the projected mesh onto the tactile imprint. High-confidence samples (top) supervise pose, depth, and normals; lower-confidence samples (bottom) supervise pose only.}
+  \caption{\textbf{Qualitative alignment visualization} (Sensor~A, color encodes depth).}
   \label{fig:align}
 \end{figure}
 
