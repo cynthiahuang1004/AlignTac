@@ -35,10 +35,10 @@ K = [10, 25, 50, 100]
 series = [("Labeled only", [0.181, 0.127, 0.086, 0.067], GRAY, "D", (0, (3, 2))),
           ("Blender (PBR)", [0.190, 0.136, 0.081, 0.059], AQUA, "^", (0, (1, 1))),
           ("Learned renderer", [0.174, 0.116, 0.075, 0.058], ORANGE, "v", (0, (5, 1.5))),
-          ("AlignTac", [0.130, 0.089, 0.064, 0.057], BLUE, "o", "-")]
+          ("AlignTac (ours)", [0.130, 0.089, 0.064, 0.057], BLUE, "o", "-")]
 for name, y, c, m, ls in series:
-    b.plot(K, y, color=c, lw=1.4 if name == "AlignTac" else 1.0, marker=m, ms=3.0, mec="white", mew=0.5, ls=ls,
-           zorder=3 if name == "AlignTac" else 2, label=name)
+    b.plot(K, y, color=c, lw=1.4 if name.startswith("AlignTac") else 1.0, marker=m, ms=3.0, mec="white", mew=0.5, ls=ls,
+           zorder=3 if name.startswith("AlignTac") else 2, label=name)
 b.set_xscale("log"); b.set_xticks(K); b.set_xticklabels([str(k) for k in K]); b.minorticks_off()
 b.set_xlim(8.5, 118); b.set_ylim(0.045, 0.2)
 b.set_xlabel("labeled touches per object $K$", labelpad=1); b.set_ylabel("sensor-B cMAE (mm) $\\downarrow$", labelpad=1)

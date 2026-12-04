@@ -56,7 +56,7 @@ Vision-based tactile sensors can tell a robot exactly how it touches an object, 
 
 Vision-based tactile sensors such as GelSight~\cite{yuan2017gelsight}, GelSlim~\cite{donlon2018gelslim,sipos2024gelslim4}, and DIGIT~\cite{lambeta2020digit} resolve fine-grained 3D contact geometry, enabling in-hand perception for dexterous manipulation~\cite{bauza2023tac2pose,XuZ-RSS-26,MadanR-RSS-26}. Training precise perception models for these tasks requires pixel-aligned contact depth, surface normals, and relative pose labels. As shown in Fig.~\ref{fig:teaser}a, standard sensor calibration pipelines achieve this supervision by pressing the sensor against known objects with a robot arm, relying on calibrated transforms across the robot, mount, gel, and fixture to place the object mesh in the gel frame and render geometric targets, \textit{e.g.}, ground-truth depth maps.
 
-However, \textbf{external kinematic calibration prevents supervision from scaling across deployments.} Routine changes, \textit{e.g.}, remounting a sensor, replacing a worn gel, or shifting a fixture, invalidate calibrated transforms and force costly recalibration. Even after calibration, commercial robot arm kinematics introduce persistent registration drift~\cite{franzese2025mukca}.
+However, \textbf{costly external kinematic calibration prevents supervision from scaling across deployments.} Routine changes, \textit{e.g.}, remounting a sensor, replacing a worn gel, or shifting a fixture, invalidate calibrated transforms and force costly recalibration. Even after calibration, commercial robot arm kinematics introduce persistent registration drift~\cite{franzese2025mukca}.
 
 Crucially, this drift cannot be ignored due to an \textbf{asymmetric sensitivity to registration error}: shifting a projected ridge by even $2^\circ$ and 0.5\,mm misassigns dense pixel targets and cuts test contact IoU from 0.935 to 0.677, which is below using only the small calibrated set (0.909), while barely affecting rotation error (see Table~\ref{tab:labels}). Scaling tactile supervision without recalibration therefore requires sub-millimeter alignment for dense targets alongside broader data coverage for pose.
 \begin{figure}[t]
@@ -80,7 +80,7 @@ Existing alternatives fall short because they \textbf{either face a sim-to-real 
 
 
 
-To overcome these limitations, AlignTac builds on two core insights (see Figs.~\ref{fig:teaser}c). First, because tactile images directly capture local contact geometry, we \textbf{bypass external kinematics by aligning known meshes directly to tactile RGB images}. Trained on a small calibrated set via render-and-compare refinement~\cite{li2018deepim,wang2020self6d}, our aligner learns to correct perturbed mesh states while holding each real tactile image fixed. For new contacts, a teacher trained on the small calibrated set initializes the mesh state, and the aligner refines it against tactile appearance to produce consistent pose, depth, and normal pseudo-labels without recalibration or robot poses. Second, because dense geometry is bottlenecked by registration precision whereas pose thrives on sample diversity, we \textbf{gate dense targets via render agreement while scaling pose across all aligned contacts}, marrying pixel accuracy and dataset coverage.
+To overcome these limitations, AlignTac builds on two core insights (see Figs.~\ref{fig:teaser}c). First, because tactile images directly capture local contact geometry, we \textbf{bypass external kinematics by aligning known meshes directly to tactile RGB images}. Trained on a small calibrated set via render-and-compare refinement~\cite{li2018deepim,wang2020self6d}, our aligner learns to correct perturbed mesh states while holding each real tactile image fixed. For new contacts, a teacher trained on the small calibrated set initializes the mesh state, and the aligner refines it against tactile appearance to produce consistent pose, depth, and normal pseudo-labels without recalibration or robot poses. Second, because dense geometry is bottlenecked by registration precision whereas pose thrives on sample diversity, we \textbf{gate dense targets via render agreement while scaling pose across all aligned contacts}, which achieves better pixel accuracy of depth and pose coverage.
 
 \noindent\textbf{Our main contributions are as follows.}
 \begin{itemize}
@@ -176,7 +176,7 @@ Adaptation test subset & -- & 464 & -- & -- \\
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3.4pt}
-\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. AlignTac with TTA: student depth/normals, TTA-refined pose (all models: Fig.~\ref{fig:tta}). Green (bold), yellow, gray: top three.}\vspace{2mm}
+\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. AlignTac with TTA: student depth/normals, TTA-refined pose. Green (bold), yellow, gray: top three.}\vspace{2mm}
 \label{tab:main}
 \begin{tabular}{@{}lcccccccccccc@{}}
 \toprule

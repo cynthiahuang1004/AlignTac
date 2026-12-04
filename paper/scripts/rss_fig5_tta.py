@@ -14,17 +14,18 @@ from matplotlib.patches import Patch
 
 plt.rcParams.update({"font.family": "Times New Roman", "mathtext.fontset": "stix", "font.size": 7, "axes.linewidth": 0.5,
                      "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.major.size": 2, "ytick.major.size": 2,
-                     "pdf.fonttype": 42})
+                     "pdf.fonttype": 42, "hatch.linewidth": 0.45})
 P = "ablation/pilot_robosoft/"
 sr = json.load(open(P + "rss2_kin_success_rates.json"))
 sb = {**json.load(open(P + "rss2_sensorB_ttr.json")), **json.load(open(P + "rss2_sensorB_ttr_mt.json"))}
 
-METHODS = [("Labeled only", "rss2_kin_k25_realonly", "pilot_S_k25_realonly_m", "#8a8a8a"),
-           ("Self-training", "rss2_kin_k25_st", "rss2_S_k25_semipm_m", "#ee7fac"),
-           ("Mean teacher", "rss2_kin_k25_mt_w1", "rss2_S_k25_mt_w1_m", "#6a4ce2"),
-           ("Blender (PBR)", "rss2_kin_k25_blender", "rss2_S_k25_blender_m", "#00b894"),
-           ("Learned renderer", "rss2_kin_k25_gank", "rss2_S_k25_gan40m", "#f47230"),
-           ("AlignTac", "rss2_kin_k25_rfgls", "rss2_S_k25_maplnrgls_m", "#257de0")]
+# name, sensor-A run, sensor-B run, color (same per method as Fig. 4b), hatch (texture per method; Labeled only plain = reference)
+METHODS = [("Labeled only", "rss2_kin_k25_realonly", "pilot_S_k25_realonly_m", "#8a8a8a", ""),
+           ("Self-training", "rss2_kin_k25_st", "rss2_S_k25_semipm_m", "#ee7fac", "xxxx"),
+           ("Mean teacher", "rss2_kin_k25_mt_w1", "rss2_S_k25_mt_w1_m", "#6a4ce2", "----"),
+           ("Blender (PBR)", "rss2_kin_k25_blender", "rss2_S_k25_blender_m", "#00b894", "\\\\\\\\"),
+           ("Learned renderer", "rss2_kin_k25_gank", "rss2_S_k25_gan40m", "#f47230", "...."),
+           ("AlignTac (ours)", "rss2_kin_k25_rfgls", "rss2_S_k25_maplnrgls_m", "#257de0", "////")]
 
 
 def v(x):
@@ -48,7 +49,7 @@ def tint(c, a=0.35):
 
 GROUPS = ["Sensor A, S1", "Sensor A, S2 (remounted)", "Sensor B"]
 data = {}   # method -> [(before, after) per group]
-for name, a, b, _ in METHODS:
+for name, a, b, _, _ in METHODS:
     data[name] = [(v(sr[f"{a}/testA_ttr"]["lt2"]), v(sr[f"{a}/testA_ttr"]["lt2_al"])),
                   (v(sr[f"{a}/s2kin_ttr"]["lt2"]), v(sr[f"{a}/s2kin_ttr"]["lt2_al"])),
                   sensor_b(b)]
@@ -58,22 +59,22 @@ fig, ax = plt.subplots(figsize=(3.82, 1.18))
 n, w, gap = len(METHODS), 0.125, 0.25
 for g in range(len(GROUPS)):
     x0 = g * (n * w + gap)
-    for i, (name, _, _, c) in enumerate(METHODS):
+    for i, (name, _, _, c, h) in enumerate(METHODS):
         x = x0 + i * w
         before, after = data[name][g]
-        ax.bar(x, after, w * 0.86, color=c, lw=0, zorder=2)                           # after TTA (solid)
-        ax.bar(x, before, w * 0.86, color=tint(c), lw=0, zorder=3)                    # model alone (light, opaque)
+        ax.bar(x, after, w * 0.86, facecolor=c, edgecolor="white", hatch=h, lw=0, zorder=2)      # after TTA (solid, white texture)
+        ax.bar(x, before, w * 0.86, facecolor=tint(c), edgecolor=c, hatch=h, lw=0, zorder=3)     # model alone (light, texture in the method color)
 ax.set_xticks([g * (n * w + gap) + (n - 1) * w / 2 for g in range(len(GROUPS))])
 ax.set_xticklabels(GROUPS)
 ax.tick_params(axis="x", length=0, pad=2)
 ax.set_ylim(0, 1.0); ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
 ax.set_xlim(-w, (len(GROUPS) - 1) * (n * w + gap) + n * w)
-ax.set_ylabel("pose success ($<2^\\circ$) $\\uparrow$", labelpad=1)
+ax.set_ylabel("pose success (<2°) $\\uparrow$", labelpad=1)
 ax.grid(True, axis="y", color="#e3e3e3", lw=0.4); ax.set_axisbelow(True)
 for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
 ax.tick_params(axis="y", labelsize=6, pad=1.5)
-handles = [Patch(color=c, label=name) for name, _, _, c in METHODS]
+handles = [Patch(facecolor=c, edgecolor="white", hatch=h, lw=0, label=name) for name, _, _, c, h in METHODS]
 handles += [Patch(color=tint("#555555"), label="model alone"), Patch(color="#555555", label="+ TTA (ours)")]
 ax.legend(handles=handles, ncol=4, fontsize=5.6, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0),
           handlelength=1.0, handletextpad=0.4, columnspacing=0.9, borderaxespad=0.2, labelspacing=0.25)
