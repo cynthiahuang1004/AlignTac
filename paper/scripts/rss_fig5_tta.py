@@ -25,7 +25,7 @@ METHODS = [("Labeled only", "rss2_kin_k25_realonly", "pilot_S_k25_realonly_m", "
            ("Mean teacher", "rss2_kin_k25_mt_w1", "rss2_S_k25_mt_w1_m", "#6a4ce2", "----"),
            ("Blender (PBR)", "rss2_kin_k25_blender", "rss2_S_k25_blender_m", "#00b894", "\\\\\\\\"),
            ("Learned renderer", "rss2_kin_k25_gank", "rss2_S_k25_gan40m", "#f47230", "...."),
-           ("AlignTac (ours)", "rss2_kin_k25_rfgls", "rss2_S_k25_maplnrgls_m", "#257de0", "////")]
+           ("AlignTac (Ours)", "rss2_kin_k25_rfgls", "rss2_S_k25_maplnrgls_m", "#257de0", "////")]
 
 
 def v(x):
@@ -75,7 +75,7 @@ for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
 ax.tick_params(axis="y", labelsize=6, pad=1.5)
 handles = [Patch(facecolor=c, edgecolor="white", hatch=h, lw=0, label=name) for name, _, _, c, h in METHODS]
-handles += [Patch(color=tint("#555555"), label="model alone"), Patch(color="#555555", label="+ TTA (ours)")]
+handles += [Patch(color=tint("#555555"), label="model alone"), Patch(color="#555555", label="+ TTA (Ours)")]
 ax.legend(handles=handles, ncol=4, fontsize=5.6, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0),
           handlelength=1.0, handletextpad=0.4, columnspacing=0.9, borderaxespad=0.2, labelspacing=0.25)
 fig.savefig("paper/figures/rss_fig5_tta.pdf", bbox_inches="tight", pad_inches=0.01)

@@ -190,8 +190,8 @@ Mean teacher & \third{0.913} & 0.088 & 5.74 & 1.16 & \third{0.855} & \third{0.13
 Blender (PBR) & 0.910 & \third{0.082} & \third{4.63} & 1.23 & 0.851 & 0.142 & 11.21 & \second{1.92} & 0.844 & 0.136 & 8.76 & 1.23 \\
 Learned renderer & \second{0.919} & \best{0.065} & 4.91 & 1.24 & \second{0.858} & \second{0.129} & \third{10.87} & 2.38 & \second{0.868} & \second{0.116} & 9.07 & 1.25 \\
 \midrule
-AlignTac (w/o TTA, ours)& \best{0.923} & \second{0.073} & \second{3.52} & \second{0.98} & \best{0.863} & \best{0.127} & \second{10.50} & 2.14 & \best{0.895} & \best{0.089} & \second{8.18} & \third{1.18} \\
-AlignTac (with TTA, ours) & \best{0.923} & \second{0.073} & \best{0.87} & \best{0.37} & \best{0.863} & \best{0.127} & \best{4.95} & \best{1.13} & \best{0.895} & \best{0.089} & \best{1.80} & \best{0.33} \\
+AlignTac (w/o TTA, Ours) & \best{0.923} & \second{0.073} & \second{3.52} & \second{0.98} & \best{0.863} & \best{0.127} & \second{10.50} & 2.14 & \best{0.895} & \best{0.089} & \second{8.18} & \third{1.18} \\
+AlignTac (with TTA, Ours) & \best{0.923} & \second{0.073} & \best{0.87} & \best{0.37} & \best{0.863} & \best{0.127} & \best{4.95} & \best{1.13} & \best{0.895} & \best{0.089} & \best{1.80} & \best{0.33} \\
 \bottomrule
 \end{tabular}\vspace{-3mm}
 \end{table*}
@@ -220,7 +220,7 @@ Unrefined teacher state & 0.671 & \third{0.115} & 5.76 & 0.767 & 0.096 & 7.69 \\
 ICP & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
 Grid search & 0.811 & 0.185 & 1.96 & 0.841 & 0.132 & 3.55 \\
 Gradient descent & \third{0.856} & 0.127 & \third{1.43} & 0.900 & 0.117 & \third{3.47} \\
-AlignTac aligner & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.913} & \third{0.085} & \best{3.12} \\
+AlignTac aligner (Ours) & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.913} & \third{0.085} & \best{3.12} \\
 \quad + confidence gate & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
 \bottomrule
 \end{tabular}
@@ -277,7 +277,7 @@ As shown in Fig.~\ref{fig:conv}(a), mean S1 rotation error falls from $5.7^\circ
 \end{figure}
 
 \begin{table}[t]
-\centering\tabfont
+\centering\tabfont\setlength{\tabcolsep}{2.4pt}
 \caption{\textbf{Recalibration-free S2 adaptation} (464 held-out S2 contacts). Labeled-only and S1-only train on S1; S2 adaptation adds pseudo-labeled S2 contacts without recalibration (Sec.~\ref{sec:adapt}). Rot.\ is median rotation error ($^\circ$); pose success is the fraction within $2^\circ$.}\vspace{2mm}
 \label{tab:recal}
 \begin{tabular}{@{}lccccc@{}}
@@ -287,7 +287,7 @@ As shown in Fig.~\ref{fig:conv}(a), mean S1 rotation error falls from $5.7^\circ
 Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Before TTA$\uparrow$ & After TTA$\uparrow$ \\
 \midrule
 Labeled only & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
-AlignTac (S1 only) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
+AlignTac (S1 only, Ours) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
 \quad + S2 adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & \best{0.916} \\
 \bottomrule
 \end{tabular}
@@ -313,7 +313,7 @@ AlignTac (S1 only) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig5_tta.pdf}%\vspace{-1mm}
-  \caption{\textbf{Pose success before and after TTA} ($K{=}25$, three-seed mean). Light: model prediction; solid: after TTA with the same AlignTac aligner.}
+  \caption{\textbf{Pose success before and after TTA} ($K{=}25$, three-seed mean). Light: model prediction; dark: after TTA with the same AlignTac aligner.}
   \label{fig:tta}
 \end{figure}
 

@@ -23,7 +23,7 @@ a.axvspan(0, 1.5, color="#dcdcdc", lw=0, zorder=0)
 a.text(0.45, 0.03, "training range", color=SOFT, fontsize=5.3, rotation=90, ha="center", va="bottom")  # aligner training perturbation (+-1.5 mm)
 a.plot(off, align, color=BLUE, lw=1.4, marker="o", ms=2.6, mec="white", mew=0.4, zorder=3)
 a.plot(off, stale, color=YELLOW, lw=1.4, marker="s", ms=2.4, mec="white", mew=0.4, ls=(0, (4, 1.5)), zorder=3)
-a.text(4.6, 0.95, "AlignTac labels", color=INK, fontsize=6.5, va="bottom", ha="center")
+a.text(5.2, 0.95, "AlignTac labels (Ours)", color=INK, fontsize=6.5, va="bottom", ha="center")
 a.text(2.9, 0.25, "stale-calibration\nlabels", color=INK, fontsize=6.5, va="bottom", ha="left", multialignment="right", linespacing=1.0)
 a.set_xlim(0, 10.3); a.set_ylim(0, 1.06)
 a.set_xticks([0, 2, 4, 6, 8, 10]); a.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
@@ -35,7 +35,7 @@ K = [10, 25, 50, 100]
 series = [("Labeled only", [0.181, 0.127, 0.086, 0.067], GRAY, "D", (0, (3, 2))),
           ("Blender (PBR)", [0.190, 0.136, 0.081, 0.059], AQUA, "^", (0, (1, 1))),
           ("Learned renderer", [0.174, 0.116, 0.075, 0.058], ORANGE, "v", (0, (5, 1.5))),
-          ("AlignTac (ours)", [0.130, 0.089, 0.064, 0.057], BLUE, "o", "-")]
+          ("AlignTac (Ours)", [0.130, 0.089, 0.064, 0.057], BLUE, "o", "-")]
 for name, y, c, m, ls in series:
     b.plot(K, y, color=c, lw=1.4 if name.startswith("AlignTac") else 1.0, marker=m, ms=3.0, mec="white", mew=0.5, ls=ls,
            zorder=3 if name.startswith("AlignTac") else 2, label=name)
