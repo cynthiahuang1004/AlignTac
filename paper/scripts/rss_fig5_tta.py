@@ -2,7 +2,7 @@
 K = 25, mean of three seeds; before = the model's own pose prediction (best_pose.pt), after = 6 updates of the same trained
 K = 25 AlignTac aligner started from that prediction. Sources: ablation/pilot_robosoft/rss2_kin_success_rates.json (lt2 / lt2_al;
 sensor A S1 = testA_ttr, S2 = s2kin_ttr, all 1,813 S2 touches) and rss2_sensorB_ttr.json / rss2_sensorB_ttr_mt.json (sensor B,
-seed mean). Colors: dataviz reference palette slots in fixed order; Labeled only is the neutral reference (as in Fig. 4b).
+seed mean). After TTA solid, model alone light (opaque tint). Colors: dataviz reference palette slots in fixed order; Labeled only is the neutral reference (as in Fig. 4b).
 usage (from the AlignTac root): python paper/scripts/rss_fig5_tta.py  -> paper/figures/rss_fig5_tta.pdf
 """
 import json
@@ -40,6 +40,12 @@ def sensor_b(run):
     return sum(r["lt2"] for r in rows) / 3, sum(r["lt2_al"] for r in rows) / 3
 
 
+def tint(c, a=0.35):
+    """Opaque light version of c (c blended with white), so it reads light even when drawn over the solid bar."""
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return (1 - a * (1 - r), 1 - a * (1 - g), 1 - a * (1 - b))
+
+
 GROUPS = ["Sensor A, S1", "Sensor A, S2 (remounted)", "Sensor B"]
 data = {}   # method -> [(before, after) per group]
 for name, a, b, _ in METHODS:
@@ -55,8 +61,8 @@ for g in range(len(GROUPS)):
     for i, (name, _, _, c) in enumerate(METHODS):
         x = x0 + i * w
         before, after = data[name][g]
-        ax.bar(x, after, w * 0.86, color=c, alpha=0.32, lw=0, zorder=2)               # after TTA (light)
-        ax.bar(x, before, w * 0.86, color=c, lw=0, zorder=3)                          # model alone (solid)
+        ax.bar(x, after, w * 0.86, color=c, lw=0, zorder=2)                           # after TTA (solid)
+        ax.bar(x, before, w * 0.86, color=tint(c), lw=0, zorder=3)                    # model alone (light, opaque)
 ax.set_xticks([g * (n * w + gap) + (n - 1) * w / 2 for g in range(len(GROUPS))])
 ax.set_xticklabels(GROUPS)
 ax.tick_params(axis="x", length=0, pad=2)
@@ -68,7 +74,7 @@ for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
 ax.tick_params(axis="y", labelsize=6, pad=1.5)
 handles = [Patch(color=c, label=name) for name, _, _, c in METHODS]
-handles += [Patch(color="#555555", label="model alone"), Patch(color="#555555", alpha=0.32, lw=0, label="+ TTA")]
+handles += [Patch(color=tint("#555555"), label="model alone"), Patch(color="#555555", label="+ TTA")]
 ax.legend(handles=handles, ncol=4, fontsize=5.6, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0),
           handlelength=1.0, handletextpad=0.4, columnspacing=0.9, borderaxespad=0.2, labelspacing=0.25)
 fig.savefig("paper/figures/rss_fig5_tta.pdf", bbox_inches="tight", pad_inches=0.01)
