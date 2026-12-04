@@ -1719,3 +1719,15 @@ The user then asked to run them after all; re-queued 03:42, all 12 done 09:32 (2
 
 Reading: the aligner students are unchanged from 0.5 to 5 mm (IoU 0.916-0.919, cMAE 0.077-0.079, rot 2.84-2.90), above Labeled only
 (0.909 / 0.084 / 5.65). At 10 mm the aligner labels fail (label IoU 0.35) and so do the students (IoU 0.36, rot 8.9°, worse than stale on rot).
+
+## D46. Mean teacher at K = 10 (2026-12-04)
+
+`kin_k10_mt_w1` x 3 (`train_pilot_e150_pm_mt_w1{,_seed1,_seed2}.yaml`, pseudo root `real_pseudo_kin_k10_ng`) and `S_k10_mt_w1_m` x 3
+(`train_pilot_e50_pm_mt_w1*.yaml`); same recipe as the K = 25 rows (D44), only the label budget differs. TTA: sensor A with
+`outputs/rss2_aligner_kin_k10` (`rss2_kin_ttr_results.json`, seed 0 / seed 2 testA and s2kin run by hand), sensor B with
+`outputs/aligner_S_k10_m` (`rss2_sensorB_ttr_mt.json`). Three-seed mean (S1 | S2 | B):
+IoU 0.781 / cMAE 0.133 / Rot 8.53 / Trans 1.56 / <2 deg after TTA 0.931 | 0.757 / 0.170 / 21.48 / 2.71 / 0.628 | 0.609 / 0.304 / 13.10 / 1.71 / 0.787.
+Seed 2 collapses on dense in both sensors (S1 IoU 0.617, S2 0.628, B 0.343; seeds 0/1: S1 0.861 / 0.865, B 0.729 / 0.754);
+same config apart from `seed`, 150 epochs completed, val depth MSE at the last epoch 0.0096 / 0.075 / 0.121. Even seeds 0/1
+are below Labeled only on dense (0.895 / 0.110), so the mean teacher degrades with 10 labels per object. AlignTac stays best on
+dense everywhere at K = 10. Table: paper/table2_k10.xlsx (not in the paper).
