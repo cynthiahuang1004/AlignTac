@@ -10,7 +10,7 @@ TMP=$(mktemp -d); git clone -q "$URL" "$TMP"
 # Since 2026-11-30 the Overleaf project holds only the RSS 2027 Stage-1 draft (rss2027.tex). The RoboSoft sources (main.tex,
 # main_long.tex, sections*, data, other figures) stay in this directory only; the last Overleaf state with them is
 # overleaf_backups/overleaf-before-rss-cleanup-2026-11-30.zip, their PDFs are in versions/RoboSoft2027_*_2026-11-30.pdf.
-FILES="rss2027.tex rss2027_refs.bib refs.bib notation.tex IEEEtran.cls figures/fig1_teaser.pdf figures/rss_fig2_pipeline.pdf figures/rss_fig3_align.pdf figures/rss_fig4_offset_budget.pdf figures/rss_fig5_tta.pdf"
+FILES="rss2027.tex rss2027_refs.bib refs.bib notation.tex IEEEtran.cls figures/fig1_teaser.pdf figures/rss_fig2_pipeline.pdf figures/rss_fig3_align.pdf figures/rss_fig4_offset_budget.pdf figures/rss_fig5_tta.pdf figures/aligner_convergence.pdf"
 case "$1" in
   pull) for f in $FILES; do [ -e "$TMP/$f" ] && cp "$TMP/$f" "$HERE/$f"; done
         git -C "$TMP" rev-parse HEAD > "$HERE/.overleaf_head"; echo "pulled";;
