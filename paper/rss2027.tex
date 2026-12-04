@@ -228,18 +228,18 @@ AlignTac aligner & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.9
 \label{sec:design}
 
 \subsection{Sensors and Evaluation Splits}
-We evaluate across two tactile sensors and multiple deployment regimes (Table~\ref{tab:data}). \textbf{Sensor A} (GelSlim~5.0~\cite{wang2026gelslim}) records 12 objects with line, rod, and star geometries, six with rotational symmetry. Session~1 (S1) is the initial calibrated session, while Session~2 (S2) was recorded on a later day after physically remounting the sensor and re-placing all objects without recalibration. \textbf{Sensor B} (GelSlim~4.0~\cite{sipos2024gelslim4}) records 12 objects in one session. Reference contact states for evaluation come from corrected robot kinematics (0.2\,mm repeatability across repeated S1 presses).
+We evaluate across two tactile sensors and multiple deployment regimes (Table~\ref{tab:data}). \textbf{Sensor A} (GelSlim~5.0~\cite{wang2026gelslim}) records 12 objects with line, rod, and star geometries, six with rotational symmetry. Session~1 (S1) is the initial calibrated session, while Session~2 (S2) was recorded on a later day after physically remounting the sensor and re-placing all objects without recalibration. \textbf{Sensor B} (GelSlim~4.0~\cite{sipos2024gelslim4}) records 12 objects in one session. Reference contact states for evaluation come from corrected robot kinematics (0.2\,mm repeatability over S1 presses).
 
 \textbf{Zero-shot transfer and S2 adaptation.} On Sensor~A, the \emph{transfer} protocol evaluates S1-trained models directly on all 1,813 S2 contacts. The \emph{adaptation} protocol pseudo-labels 909 unlabeled S2 images without recalibration, retrains $\Student$ alongside the S1 calibrated set, and compares models on a shared held-out subset of 464 S2 contacts.
 
 
 \subsection{Implementation, Baselines, and Metrics}
 \label{sec:implementation}
-\textbf{Architecture and budget.} We use $K{=}25$ calibrated labels per object by default (300 on S1, or 8\% of the available calibrated pool) and sweep $K\in\{10,25,50,100\}$ for label efficiency, reporting three-seed means (seed standard deviation $\le 0.01$ IoU and $\le 0.5^\circ$ rotation). $\Aligner$ is an ImageNet-pretrained ResNet-18 taking 4-channel input (tactile RGB and mesh depth), trained for 8,000 steps with smooth-L1 loss under uniform perturbations $\delta$ within $\pm8^\circ$ rotation, $\pm1.5$\,mm translation, and $\pm0.15$\,mm indentation (half scaled to 30\% for fine capture). We use $T{=}6$ updates at inference. $R_K$ is a U-Net trained on the $K$ calibrated samples with L1 and adversarial losses~\cite{church2022tactile}. The aligner is lightweight (11M parameters, a quarter of $R_K$'s compute per pass): it regresses a 4-parameter correction instead of synthesizing an image, trains in 20\,min on one GPU (about 80\,min for $R_K$), and labels S1 in 3\,min. Predictors ($\Teacher$, $\Student$) pair a frozen tactile encoder~\cite{gupta2025sitr} with a DPT decoder for depth/normals and an MLP head for pose, trained for 150 epochs with 363 synthetic renders per session when $R_K$ augmentation is enabled.
+\textbf{Architecture and budget.} We use $K{=}25$ calibrated labels per object by default (300 on S1, or 8\% of the available calibrated pool) and sweep $K\in\{10,25,50,100\}$ for label efficiency, reporting three-seed means (seed standard deviation $\le 0.01$ IoU and $\le 0.5^\circ$ rotation). $\Aligner$ is an ImageNet-pretrained ResNet-18 taking 4-channel input (tactile RGB and mesh depth), trained for 8,000 steps with smooth-L1 loss under uniform perturbations $\delta$ within $\pm8^\circ$ rotation, $\pm1.5$\,mm translation, and $\pm0.15$\,mm indentation (half scaled to 30\% for fine capture). We use $T{=}6$ updates at inference. $R_K$ is a U-Net trained on the $K$ calibrated samples with L1 and adversarial losses~\cite{church2022tactile}. The aligner is lightweight (11M parameters, a quarter of $R_K$'s compute per pass): it regresses a 4-parameter correction instead of synthesizing an image, trains in 20\,min on one GPU (about 80\,min for $R_K$), and labels S1 in 3\,min. Predictors ($\Teacher$, $\Student$) pair a frozen tactile encoder~\cite{gupta2025sitr} with a DPT decoder for depth/normals and an MLP head for pose, trained for 150 epochs (with 363 $R_K$ renders per session where used).
 
 \textbf{Baseline methods.} All predictor baselines share the architecture, schedule, and $K$ calibrated labels: \textbf{Labeled only} trains solely on calibrated data; \textbf{Self-training}~\cite{lee2013pseudo} and \textbf{Mean teacher}~\cite{tarvainen2017mean} use model-predicted pseudo-labels or moving-average consistency on unlabeled images; \textbf{Blender (PBR)} and \textbf{Learned renderer} add synthetic renders at random mesh states. AlignTac additionally incorporates aligned real pseudo-labels. For H1, \textbf{ICP}, \textbf{grid search} (cf.\ Tac2Pose~\cite{bauza2023tac2pose}), and \textbf{gradient descent} fit the mesh to the teacher's predicted depth from the same initial state $q_0$.
 
-\textbf{Metrics.} Dense accuracy is measured via \emph{contact IoU} and \emph{contact MAE (cMAE)} (mm within the reference contact region) at lowest validation depth error. Pose accuracy is measured via rotation ($^\circ$), translation (mm), and \emph{pose success} (fraction $<2^\circ$ rotation error) at lowest validation rotation error, reporting means in Table~\ref{tab:main} and medians in Table~\ref{tab:recal}. Pose success is reported before and after TTA, which applies the same trained AlignTac aligner to every model's predicted pose.
+\textbf{Metrics.} Dense accuracy is measured via \emph{contact IoU} and \emph{contact MAE (cMAE)} (mm within the reference contact region) at lowest validation depth error. Pose accuracy is measured via rotation ($^\circ$), translation (mm), and \emph{pose success} (fraction $<2^\circ$ rotation error) at lowest validation rotation error, reporting means in Table~\ref{tab:main} and medians in Table~\ref{tab:recal}. Pose success after TTA uses the same AlignTac aligner for every model.
 
 % ---------------------------------------------------------------------------
 \section{Results}
@@ -262,7 +262,7 @@ We evaluate across two tactile sensors and multiple deployment regimes (Table~\r
 
 \textbf{Render confidence isolates accurate dense targets while pool scale drives pose.} Ranking pseudo-labels by render agreement (Eq.~\eqref{eq:conf}) halves mean rotation error relative to random selection and reduces outliers $>5^\circ$ from 3.4\% to 0.1\%. Gating improves student IoU by 0.029 at $K{=}10$. Subsampling the unlabeled pool to 25\% leaves IoU unchanged while raising rotation error by $0.5^\circ$, showing that dense prediction depends on label precision whereas pose benefits from sample diversity.
 
-\textbf{Combining real pseudo-labels with synthetic renders generalizes across sensors.} AlignTac has the highest IoU and lowest rotation error on every test set (Table~\ref{tab:main}) and cuts Sensor~B cMAE by 23\% over the best baseline; synthetic renders sharpen S1 depth (0.073 vs.\ 0.077\,mm, Table~\ref{tab:labels}), while aligned real labels improve rotation.
+\textbf{Combining real pseudo-labels with synthetic renders generalizes across sensors.} AlignTac has the highest IoU and lowest rotation error on every test set (Table~\ref{tab:main}) and cuts Sensor~B cMAE by 23\% over the best baseline; synthetic renders sharpen S1 depth (0.073 vs.\ 0.077\,mm, Table~\ref{tab:labels}), while aligned real labels improve rotation. TTA lifts every model and narrows these gaps (Fig.~\ref{fig:tta}).
 
 \begin{table}[t]
 \centering\tabfont
@@ -298,7 +298,7 @@ AlignTac (S1 only) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{rss_fig5_tta.pdf}
-  \caption{\textbf{Test-time alignment lifts every model} ($K{=}25$, three-seed mean). Pose success ($<2^\circ$) of each model's own prediction (solid) and after TTA with the same trained AlignTac aligner (light).}
+  \caption{\textbf{TTA lifts every model} ($K{=}25$, three-seed mean). Pose success ($<2^\circ$) before (solid) and after (light) TTA with the same AlignTac aligner.}
   \label{fig:tta}
 \end{figure}
 
@@ -306,7 +306,7 @@ AlignTac (S1 only) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
 \label{sec:meshonly}
 \textbf{The aligner generalizes zero-shot to unseen object meshes.} Trained on nine Sensor~A objects, the aligner pseudo-labels unlabeled contacts on three held-out objects from their known meshes alone. Its student reaches $3.08^\circ$ mean rotation error ($4.74^\circ$ for Blender PBR), within $0.12^\circ$ of oracle supervision.
 
-\textbf{TTA lifts every model, given a learned initial pose.} Applied to each model's own prediction, TTA raises pose success from 6--52\% to 75--97\% (Fig.~\ref{fig:tta}), and AlignTac's students start from the best or tied-best poses. On S2, starting from the student's pose yields $3.95^\circ$ mean rotation error, whereas global search reaches $36.1^\circ$ by locking onto symmetric contact patterns.
+\textbf{TTA lifts every model, given a learned initial pose.} Applied to each model's own prediction, TTA raises pose success from 6--52\% to 75--97\% (Fig.~\ref{fig:tta}) and cuts mean translation error by over 40\%, and AlignTac's students start from the best or tied-best poses. On S2, starting from the student's pose yields $3.95^\circ$ mean rotation error, whereas global search reaches $36.1^\circ$ by locking onto symmetric contact patterns.
 
 % ---------------------------------------------------------------------------
 \section{Conclusion and Limitations}
