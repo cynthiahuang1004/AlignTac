@@ -14,23 +14,33 @@
    /Keywords (tactile sensing;pseudo-labeling;registration;calibration)
 }
 \graphicspath{{figures/}}
-% Table captions below the table, sentence case: "TABLE I: Title. Text" (figure captions keep IEEEtran style).
+% Table captions sit above the data. Figure captions use the document class.
 \makeatletter
 \let\RSSOrigMakeCaption\@makecaption
 \long\def\@makecaption#1#2{%
   \ifx\@captype\@IEEEtablestring
-    \vskip4pt\begingroup\normalfont\footnotesize\upshape\parindent\z@
-    \noindent#1:\enspace#2\par\endgroup
+    \begingroup\normalfont\footnotesize\upshape\parindent\z@
+      \raggedright\noindent #1.\enspace #2\par
+    \endgroup\vskip4pt\relax
   \else\RSSOrigMakeCaption{#1}{#2}\fi}
 \makeatother
-\newcommand{\tabfont}{\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{0.95}}
-\definecolor{TableFirst}{RGB}{192,226,202}
-\definecolor{TableSecond}{RGB}{255,245,179}
-\newcommand{\best}[1]{\cellcolor{TableFirst}\textbf{#1}}
-\newcommand{\second}[1]{\cellcolor{TableSecond}#1}
-\definecolor{TableThird}{RGB}{208,208,208}
-\newcommand{\third}[1]{\cellcolor{TableThird}#1}
-\newcommand{\rowgroup}[2]{\multicolumn{#1}{@{}l}{\textit{#2}}\\}
+% Use \ATtopthreefalse to highlight only the best value.
+\newif\ifATtopthree
+\ATtopthreetrue
+\definecolor{ATfirstFill}{HTML}{D8F0E2}
+\definecolor{ATfirstInk}{HTML}{124E38}
+\definecolor{ATsecondFill}{HTML}{FFF1BD}
+\definecolor{ATthirdFill}{HTML}{E9EBEE}
+% Side bearings sit outside the number's width to preserve numeric alignment.
+\newcommand{\ATmark}[2]{\begingroup\setlength{\fboxsep}{0pt}%
+  \kern-1.5pt\colorbox{#1}{\kern1.5pt\rule[-1.25pt]{0pt}{7.25pt}#2\kern1.5pt}\kern-1.5pt\endgroup}
+\DeclareRobustCommand{\ATfirst}[1]{\ATmark{ATfirstFill}{\textcolor{ATfirstInk}{\textbf{#1}}}}
+\DeclareRobustCommand{\ATsecond}[1]{\ifATtopthree\ATmark{ATsecondFill}{#1}\else#1\fi}
+\DeclareRobustCommand{\ATthird}[1]{\ifATtopthree\ATmark{ATthirdFill}{#1}\else#1\fi}
+\DeclareRobustCommand{\ATrankkey}{\ifATtopthree
+  \ATfirst{1st}\enspace\ATsecond{2nd}\enspace\ATthird{3rd}%
+  \else\ATfirst{best}\fi}
+
 % Draft notes for the authors; \renewcommand{\note}[1]{} before submission.
 \newcommand{\note}[1]{\textcolor{red}{[#1]}}
 % Highlight revisions in blue; switch to \newcommand{}[1]{#1} before submission.
@@ -62,16 +72,20 @@ Crucially, this drift cannot be ignored due to an \textbf{asymmetric sensitivity
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth,trim=0 42 0 0,clip]{fig1_teaser.pdf}\vspace{-2mm}
-  \caption{\textbf{From sparse calibrated contacts to real-image supervision.} (a)~Repositioning an object can misalign labels derived from calibrated robot kinematics. (b)~Physics-based and learned renderers pair known geometry with synthetic tactile images. (c)~AlignTac learns from a small calibrated set, then registers known meshes to real tactile images to produce contact geometry and pose pseudo-labels without new calibration or recorded robot poses.} \vspace{-2mm}
+\caption{\textbf{From few labels to aligned geometric supervision.}
+    (a)~Real labeling projects the object mesh at a calibrated robot pose $q^\ast$, requiring recalibration after object re-placement.
+    (b)~Simulation supplies exact geometry, but tactile RGB synthesis (PBR or a fitted learned renderer) must model sensor-specific optics.
+    (c)~AlignTac aligns the known mesh directly to unlabeled real tactile images, generating accurate geometric pseudo-labels across objects.}
+   \vspace{-2mm}
   \label{fig:teaser}
 \end{figure}
 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth,trim=11 19 11 13,clip]{rss_fig2_pipeline.pdf}
+  \includegraphics[width=\textwidth]{figures/fig2_pipeline.pdf}
   \vspace{-16pt}
-  \caption{\textbf{Overview of the AlignTac framework.} (a)~\textbf{Training and pseudo-labeling:} a small calibrated set trains the teacher, the mesh-to-image aligner and the tactile renderer; on unlabeled images from new sessions or objects, the aligner refines the teacher's mesh state, render agreement selects reliable dense targets, and the student trains on calibrated labels, pseudo-labels and renders. (b)~\textbf{Inference:} the student predicts depth, normals and pose, and the aligner refines the pose (test-time alignment, TTA).}
+\caption{\textbf{AlignTac overview.} (a)~Training: (1)~$K$ labeled real contacts per object train teacher $f^{t}$ and residual aligner $\mathcal{A}$ via state perturbations $\delta$ on fixed real images; (2)~for each unlabeled real image, $f^{t}$ predicts $q_0$, $\mathcal{A}$ iteratively refines it to $q_T$, and projecting mesh $\mathcal{M}$ at $q_T$ produces depth, normal, and planar-pose pseudo-labels; (3)~student $f^{s}$ trains on labeled and pseudo-labeled real images. (b)~Inference predicts directly from image and object ID, with optional mesh-assisted pose refinement   (test-time alignment, TTA).}
   \label{fig:method}\vspace{-3mm}
 \end{figure*}
 
@@ -155,75 +169,104 @@ Because $\Teacher$, $\Aligner$, and $R_K$ operate in local tactile image space r
 
 
 \begin{table}[t]
-\centering\tabfont
-\caption{\textbf{Dataset splits} (contact counts at default budget). Held-out objects are three Sensor~A geometries excluded from calibrated training ({H3}). $^\dagger$Used only for S2 adaptation. The 464-sample S2 subset is held out from all training.}
-\label{tab:data}\vspace{2mm}
-\begin{tabular}{@{}lcccc@{}}
+\centering
+\caption{\textbf{Training and test contacts by deployment.}
+The default budget is $K{=}25$ calibrated contacts per object.
+In the held-out-object experiment, the aligner trains on nine of the 12 Sensor~A objects and labels the other three.}
+\label{tab:data}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-& \multicolumn{3}{c}{\textbf{Sensor A}} & \textbf{Sensor B} \\
-\cmidrule(lr){2-4}
-Samples & S1 & S2 (remounted) & New objects & \\
+& & \multicolumn{2}{c}{\textbf{Training contacts}} & \multicolumn{2}{c}{\textbf{Test contacts}} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Split & Objects & Calib. & Unlabeled & Full & Adapt. \\
 \midrule
-Objects & 12 & 12 & 3 & 12 \\
-{Labeled (total, $K{=}25$/obj.)} & 300 & -- & -- & 300 \\
-Unlabeled pool & 3,367 & 909$^\dagger$ & 1,118 & 2,940 \\
-Full test set & 530 & 1,813 & 635 & 1,620 \\
-Adaptation test subset & -- & 464 & -- & -- \\
+\multicolumn{6}{@{}l}{\textit{Sensor A (GelSlim 5.0)}} \\
+S1, initial       & 12 & 300 & 3,367 & 530   & --  \\
+S2, remounted     & 12 & --  & 909   & 1,813 & 464 \\
+Held-out objects  &  3 & --  & 1,118 & 635   & --  \\
+\addlinespace[2pt]
+\multicolumn{6}{@{}l}{\textit{Sensor B (GelSlim 4.0)}} \\
+Single session    & 12 & 300 & 2,940 & 1,620 & --  \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+\par\smallskip
+\parbox{\columnwidth}{\footnotesize\raggedright
+S2 transfer uses the full test set. Only adaptation uses the 909 unlabeled S2 contacts. Its 464 test contacts are held out from training.}
 \end{table}
 
 
 \begin{table*}[t]
-\centering\footnotesize\setlength{\tabcolsep}{3.4pt}
-\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. AlignTac with TTA: student depth/normals, TTA-refined pose. Green (bold), yellow, gray: top three.}\vspace{2mm}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.04}
+\caption{\textbf{Contact and pose prediction across sensors and sessions.}
+Results are averaged over three seeds at $K{=}25$ calibrated contacts per object. S2 evaluates transfer from S1 on all 1,813 remounted contacts. Pose errors are means over test contacts.
+Highlights rank direct predictions within each column (\ATrankkey). Dashes indicate the same contact scores as the row above because test-time alignment (TTA) refines pose only.}
 \label{tab:main}
-\begin{tabular}{@{}lcccccccccccc@{}}
+\def\ResultHead#1#2{\shortstack[r]{#1\\#2}}
+\def\SplitMetrics{\ResultHead{IoU\,$\uparrow$}{\strut} & \ResultHead{cMAE\,$\downarrow$}{(mm)} &
+  \ResultHead{Rot.\,$\downarrow$}{($^\circ$)} & \ResultHead{Trans.\,$\downarrow$}{(mm)}}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrrrrrrrrr@{}}
 \toprule
-& \multicolumn{4}{c}{\textbf{Sensor A, S1}} & \multicolumn{4}{c}{\textbf{Sensor A, S2 (remounted)}} & \multicolumn{4}{c}{\textbf{Sensor B}} \\
+ & \multicolumn{4}{c}{\textbf{Sensor A, S1}} &
+   \multicolumn{4}{c}{\textbf{Sensor A, S2 (remounted)}} &
+   \multicolumn{4}{c}{\textbf{Sensor B}} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(l){10-13}
-Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Trans.$\downarrow$ \\
+Method & \SplitMetrics & \SplitMetrics & \SplitMetrics \\
 \midrule
-Labeled only & 0.909 & 0.084 & 5.66 & \third{1.14} & 0.845 & 0.140 & 18.95 & \third{2.03} & 0.849 & \third{0.127} & \third{8.62} & \second{1.17} \\
-Self-training & 0.767 & 0.096 & 7.69 & 1.50 & 0.740 & 0.143 & 22.96 & 2.27 & \third{0.850} & 0.133 & 13.08 & 2.41 \\
-Mean teacher & \third{0.913} & 0.088 & 5.74 & 1.16 & \third{0.855} & \third{0.138} & 18.23 & 2.15 & 0.831 & 0.191 & 10.48 & 1.43 \\
-Blender (PBR) & 0.910 & \third{0.082} & \third{4.63} & 1.23 & 0.851 & 0.142 & 11.21 & \second{1.92} & 0.844 & 0.136 & 8.76 & 1.23 \\
-Learned renderer & \second{0.919} & \best{0.065} & 4.91 & 1.24 & \second{0.858} & \second{0.129} & \third{10.87} & 2.38 & \second{0.868} & \second{0.116} & 9.07 & 1.25 \\
+Labeled only      & 0.909 & 0.084 & 5.66 & \ATsecond{1.14} & 0.845 & 0.140 & 18.95 & \ATsecond{2.03} & 0.849 & \ATthird{0.127} &  \ATsecond{8.62} & \ATfirst{1.17} \\
+Self-training     & 0.767 & 0.096 & 7.69 & 1.50 & 0.740 & 0.143 & 22.96 & 2.27 & \ATthird{0.850} & 0.133 & 13.08 & 2.41 \\
+Mean teacher      & \ATthird{0.913} & 0.088 & 5.74 & \ATthird{1.16} & \ATthird{0.855} & \ATthird{0.138} & 18.23 & 2.15 & 0.831 & 0.191 & 10.48 & 1.43 \\
+Blender (PBR)     & 0.910 & \ATthird{0.082} & \ATsecond{4.63} & 1.23 & 0.851 & 0.142 & \ATthird{11.21} & \ATfirst{1.92} & 0.844 & 0.136 &  \ATthird{8.76} & \ATthird{1.23} \\
+Learned renderer  & \ATsecond{0.919} & \ATfirst{0.065} & \ATthird{4.91} & 1.24 & \ATsecond{0.858} & \ATsecond{0.129} & \ATsecond{10.87} & 2.38 & \ATsecond{0.868} & \ATsecond{0.116} & 9.07 & 1.25 \\
+\addlinespace[2pt]
+AlignTac          & \ATfirst{0.923} & \ATsecond{0.073} & \ATfirst{3.52} & \ATfirst{0.98} & \ATfirst{0.863} & \ATfirst{0.127} & \ATfirst{10.50} & \ATthird{2.14} & \ATfirst{0.895} & \ATfirst{0.089} & \ATfirst{8.18} & \ATsecond{1.18} \\
 \midrule
-AlignTac (w/o TTA, Ours) & \best{0.923} & \second{0.073} & \second{3.52} & \second{0.98} & \best{0.863} & \best{0.127} & \second{10.50} & 2.14 & \best{0.895} & \best{0.089} & \second{8.18} & \third{1.18} \\
-AlignTac (with TTA, Ours) & \best{0.923} & \second{0.073} & \best{0.87} & \best{0.37} & \best{0.863} & \best{0.127} & \best{4.95} & \best{1.13} & \best{0.895} & \best{0.089} & \best{1.80} & \best{0.33} \\
+AlignTac + TTA    & --- & --- & 0.87 & 0.37 & --- & --- & 4.95 & 1.13 & --- & --- & 1.80 & 0.33 \\
 \bottomrule
-\end{tabular}\vspace{-3mm}
+\end{tabular*}
 \end{table*}
 
 
 \begin{table}[t]
-\centering\tabfont
-\caption{\textbf{Pseudo-label quality and trained predictor accuracy} (Sensor~A, S1). Left: pseudo-labels of the unlabeled pool vs.\ ground truth (GT); right: students trained on calibrated plus pseudo-labels (no synthetic renders, no TTA). The gate row evaluates the kept half {used for dense supervision (all aligned samples still supervise pose)}; reference rows are one seed.}\vspace{2mm}
+\centering
+\caption{\textbf{Pseudo-label quality and downstream student accuracy on Sensor~A, S1.}
+Pseudo-labels are evaluated against ground truth. Students train without synthetic renders and predict directly at test time.}
 \label{tab:labels}
-\begin{tabular}{@{}lcccccc@{}}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{\hspace{5pt}}rrr@{}}
 \toprule
-\multirow{2}{*}[-6pt]{\shortstack[l]{Label source of\\the unlabeled pool}} & \multicolumn{3}{c}{\textbf{Pseudo-labels vs.\ GT}} & \multicolumn{3}{c}{\textbf{Trained predictor}} \\
+& \multicolumn{3}{c}{\textbf{Pseudo-label quality}} & \multicolumn{3}{c}{\textbf{Student accuracy}} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
- & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
+Label source & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
 \midrule
-Labeled samples only & -- & -- & -- & \third{0.909} & \second{0.084} & 5.66 \\
-\midrule
-\rowgroup{7}{Reference: true labels with emulated calibration error}
-True labels (oracle)       & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
-+ 1$^\circ$ / 0.25\,mm     & 0.814 & 0.159 & 0.81 & 0.846 & 0.105 & 2.85 \\
-+ 2$^\circ$ / 0.5\,mm      & 0.674 & 0.274 & 1.62 & 0.677 & 0.137 & 2.93 \\
-+ 4$^\circ$ / 1\,mm        & 0.469 & 0.421 & 3.24 & 0.457 & 0.267 & 3.12 \\
-\midrule
-\rowgroup{7}{Registration from the same teacher state}
-Unrefined teacher state & 0.671 & \third{0.115} & 5.76 & 0.767 & 0.096 & 7.69 \\
-ICP & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
-Grid search & 0.811 & 0.185 & 1.96 & 0.841 & 0.132 & 3.55 \\
-Gradient descent & \third{0.856} & 0.127 & \third{1.43} & 0.900 & 0.117 & \third{3.47} \\
-AlignTac aligner (Ours) & \second{0.897} & \second{0.097} & \second{0.95} & \second{0.913} & \third{0.085} & \best{3.12} \\
-\quad + confidence gate & \best{0.922} & \best{0.083} & \best{0.42} & \best{0.919} & \best{0.077} & \second{3.18} \\
+Labeled only & -- & -- & -- & \ATthird{0.909} & \ATsecond{0.084} & 5.66 \\
+\addlinespace[2pt]
+\multicolumn{7}{@{}l}{\textit{Controlled offsets on true labels (one seed)}} \\
+True labels (oracle) & 0.967 & 0.000 & 0.00 & 0.935 & 0.040 & 2.78 \\
+\enspace $+1^\circ$, 0.25\,mm & 0.814 & 0.159 & 0.81 & 0.846 & 0.105 & 2.85 \\
+\enspace $+2^\circ$, 0.5\,mm  & 0.674 & 0.274 & 1.62 & 0.677 & 0.137 & 2.93 \\
+\enspace $+4^\circ$, 1\,mm    & 0.469 & 0.421 & 3.24 & 0.457 & 0.267 & 3.12 \\
+\addlinespace[2pt]
+\multicolumn{7}{@{}l}{\textit{Registration from a shared teacher initialization}} \\
+Unrefined teacher & 0.671 & \ATsecond{0.115} & 5.76 & 0.767 & 0.096 & 7.69 \\
+ICP               & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
+Grid search       & \ATthird{0.811} & 0.185 & \ATthird{1.96} & 0.841 & 0.132 & 3.55 \\
+Gradient descent  & \ATsecond{0.856} & \ATthird{0.127} & \ATsecond{1.43} & 0.900 & 0.117 & \ATthird{3.47} \\
+AlignTac aligner  & \ATfirst{0.897} & \ATfirst{0.097} & \ATfirst{0.95} & \ATsecond{0.913} & \ATthird{0.085} & \ATfirst{3.12} \\
+\enspace + gate (top 50\%)$^\dagger$ & 0.922 & 0.083 & 0.42 & \ATfirst{0.919} & \ATfirst{0.077} & \ATsecond{3.18} \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+\par\smallskip
+\parbox{\columnwidth}{\footnotesize\raggedright
+cMAE in mm, rotation in degrees. Highlights (\ATrankkey) compare full-pool registrations on the left and students outside the oracle controls on the right.
+$^\dagger$The gate row reports label quality on the retained half of each object's contacts. This half supervises dense targets. All aligned contacts supervise pose.}
 \end{table}
 
 
@@ -277,20 +320,25 @@ As shown in Fig.~\ref{fig:conv}(a), mean S1 rotation error falls from $5.7^\circ
 \end{figure}
 
 \begin{table}[t]
-\centering\tabfont\setlength{\tabcolsep}{2.4pt}
-\caption{\textbf{Recalibration-free S2 adaptation} (464 held-out S2 contacts). Labeled-only and S1-only train on S1; S2 adaptation adds pseudo-labeled S2 contacts without recalibration (Sec.~\ref{sec:adapt}). Rot.\ is median rotation error ($^\circ$); pose success is the fraction within $2^\circ$.}\vspace{2mm}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.04}
+\caption{\textbf{Adaptation after sensor remounting.}
+All models are tested on the same 464 held-out Sensor~A S2 contacts. Adaptation adds 909 unlabeled S2 contacts to S1 training. Rotation error is the pre-TTA median. Pose success requires rotation error $<2^\circ$. Highlights rank training settings within each column (\ATrankkey).}
 \label{tab:recal}
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrr@{}}
 \toprule
-& & & & \multicolumn{2}{c}{\textbf{Pose success}} \\
-\cmidrule(l){5-6}
-Method & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & Before TTA$\uparrow$ & After TTA$\uparrow$ \\
+ & \multicolumn{3}{c}{\textbf{Direct prediction}} & \multicolumn{2}{c}{\textbf{Pose success} (\%)\,$\uparrow$} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Training & IoU\,$\uparrow$ & \shortstack[r]{cMAE\,$\downarrow$\\(mm)} &
+  \shortstack[r]{Rot.\,$\downarrow$\\($^\circ$)} & Pre-TTA & Post-TTA \\
 \midrule
-Labeled only & 0.878 & 0.124 & 12.65 & 0.058 & 0.882 \\
-AlignTac (S1 only, Ours) & \best{0.892} & 0.114 & 4.58 & 0.245 & 0.909 \\
-\quad + S2 adaptation & 0.887 & \best{0.112} & \best{3.33} & \best{0.395} & \best{0.916} \\
+Labeled only           & \ATthird{0.878} & \ATthird{0.124} & \ATthird{12.65} & \ATthird{5.8} & \ATthird{88.2} \\
+AlignTac (S1)          & \ATfirst{0.892} & \ATsecond{0.114} & \ATsecond{4.58} & \ATsecond{24.5} & \ATsecond{90.9} \\
+\enspace + S2 adaptation & \ATsecond{0.887} & \ATfirst{0.112} & \ATfirst{3.33} & \ATfirst{39.5} & \ATfirst{91.6} \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 \subsection{H3: Recalibration-Free {Adaptation, Efficiency, and Cross-Object Scaling}}
