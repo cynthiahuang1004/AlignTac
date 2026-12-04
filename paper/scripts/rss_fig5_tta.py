@@ -74,7 +74,7 @@ for sp in ("top", "right"):
     ax.spines[sp].set_visible(False)
 ax.tick_params(axis="y", labelsize=6, pad=1.5)
 handles = [Patch(color=c, label=name) for name, _, _, c in METHODS]
-handles += [Patch(color=tint("#555555"), label="model alone"), Patch(color="#555555", label="+ TTA")]
+handles += [Patch(color=tint("#555555"), label="model alone"), Patch(color="#555555", label="+ TTA (ours)")]
 ax.legend(handles=handles, ncol=4, fontsize=5.6, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0),
           handlelength=1.0, handletextpad=0.4, columnspacing=0.9, borderaxespad=0.2, labelspacing=0.25)
 fig.savefig("paper/figures/rss_fig5_tta.pdf", bbox_inches="tight", pad_inches=0.01)

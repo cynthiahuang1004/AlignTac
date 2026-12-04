@@ -1,0 +1,1298 @@
+{
+ "rss2_kin_k25_realonly/s2kin_geom": {
+  "student": {
+   "iou": 0.8453002201950939,
+   "cmae": 0.14002352901416218
+  },
+  "mesh_p0": {
+   "iou": 0.3436194795501851,
+   "cmae": 0.5103599531835089
+  },
+  "mesh_tta": {
+   "iou": 0.7650600439504154,
+   "cmae": 0.17687867773299834
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_realonly_seed1/s2kin_geom": {
+  "student": {
+   "iou": 0.8454251172836119,
+   "cmae": 0.14128052141242423
+  },
+  "mesh_p0": {
+   "iou": 0.3608789474035973,
+   "cmae": 0.5038398140680198
+  },
+  "mesh_tta": {
+   "iou": 0.7581355333039295,
+   "cmae": 0.18221197156040347
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_st_seed2/s2kin_geom": {
+  "student": {
+   "iou": 0.7428413779154475,
+   "cmae": 0.14467372806616166
+  },
+  "mesh_p0": {
+   "iou": 0.2819821086667143,
+   "cmae": 0.546295418362738
+  },
+  "mesh_tta": {
+   "iou": 0.7372335050278144,
+   "cmae": 0.19063439440749327
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_blender/s2kin_geom": {
+  "student": {
+   "iou": 0.8509940116665718,
+   "cmae": 0.14057671101798572
+  },
+  "mesh_p0": {
+   "iou": 0.4260797779281542,
+   "cmae": 0.4605425323934809
+  },
+  "mesh_tta": {
+   "iou": 0.7859626646247407,
+   "cmae": 0.15945881863972955
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_gank_seed1/s2kin_geom": {
+  "student": {
+   "iou": 0.8596179902024862,
+   "cmae": 0.12896569202940986
+  },
+  "mesh_p0": {
+   "iou": 0.41779326303768477,
+   "cmae": 0.461928637295722
+  },
+  "mesh_tta": {
+   "iou": 0.7966626296782763,
+   "cmae": 0.1562118185380116
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_rfgls_seed2/s2kin_geom": {
+  "student": {
+   "iou": 0.8628699383472102,
+   "cmae": 0.12253948054282182
+  },
+  "mesh_p0": {
+   "iou": 0.44915685741986316,
+   "cmae": 0.43583305102001557
+  },
+  "mesh_tta": {
+   "iou": 0.7958231301633849,
+   "cmae": 0.1566951650126
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_realonly_seed2/s2kin_geom": {
+  "student": {
+   "iou": 0.843223141791978,
+   "cmae": 0.13968321084133997
+  },
+  "mesh_p0": {
+   "iou": 0.33404070758298937,
+   "cmae": 0.5158289211978847
+  },
+  "mesh_tta": {
+   "iou": 0.7583020041242753,
+   "cmae": 0.1805980790517005
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_mt_w1/s2kin_geom": {
+  "student": {
+   "iou": 0.8570750087976864,
+   "cmae": 0.13432450624254957
+  },
+  "mesh_p0": {
+   "iou": 0.3524040514340384,
+   "cmae": 0.5054725412896974
+  },
+  "mesh_tta": {
+   "iou": 0.7639995945071143,
+   "cmae": 0.17724360572663506
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_blender_seed1/s2kin_geom": {
+  "student": {
+   "iou": 0.8505581688951747,
+   "cmae": 0.1407339107737886
+  },
+  "mesh_p0": {
+   "iou": 0.4579684145946377,
+   "cmae": 0.4395668180975828
+  },
+  "mesh_tta": {
+   "iou": 0.785292243181705,
+   "cmae": 0.16074642142782475
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_gank_seed2/s2kin_geom": {
+  "student": {
+   "iou": 0.8574796465688866,
+   "cmae": 0.12902166358596587
+  },
+  "mesh_p0": {
+   "iou": 0.4165547496117437,
+   "cmae": 0.46182763919072983
+  },
+  "mesh_tta": {
+   "iou": 0.7923125298112269,
+   "cmae": 0.15914260381258397
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_st/s2kin_geom": {
+  "student": {
+   "iou": 0.7419990881402679,
+   "cmae": 0.1388565498451145
+  },
+  "mesh_p0": {
+   "iou": 0.2969362665458105,
+   "cmae": 0.5381557296097185
+  },
+  "mesh_tta": {
+   "iou": 0.739436789806389,
+   "cmae": 0.19263760844273134
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_mt_w1_seed1/s2kin_geom": {
+  "student": {
+   "iou": 0.8482772385582684,
+   "cmae": 0.1381926948010027
+  },
+  "mesh_p0": {
+   "iou": 0.36171550112969636,
+   "cmae": 0.49527350460749664
+  },
+  "mesh_tta": {
+   "iou": 0.7642477952815829,
+   "cmae": 0.17833782269172108
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_blender_seed2/s2kin_geom": {
+  "student": {
+   "iou": 0.851336295602653,
+   "cmae": 0.1434159892095341
+  },
+  "mesh_p0": {
+   "iou": 0.4425701154302405,
+   "cmae": 0.44668696986262063
+  },
+  "mesh_tta": {
+   "iou": 0.7868448776132895,
+   "cmae": 0.16252593435416862
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_rfgls/s2kin_geom": {
+  "student": {
+   "iou": 0.8628719323819709,
+   "cmae": 0.1284400132884699
+  },
+  "mesh_p0": {
+   "iou": 0.4329073679247593,
+   "cmae": 0.43991971817579684
+  },
+  "mesh_tta": {
+   "iou": 0.7957426857577626,
+   "cmae": 0.15152953409498113
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_st_seed1/s2kin_geom": {
+  "student": {
+   "iou": 0.7350124204512879,
+   "cmae": 0.14630098567793923
+  },
+  "mesh_p0": {
+   "iou": 0.2990899981064655,
+   "cmae": 0.5312016163741163
+  },
+  "mesh_tta": {
+   "iou": 0.7456347295822552,
+   "cmae": 0.18746481455014727
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_mt_w1_seed2/s2kin_geom": {
+  "student": {
+   "iou": 0.8583245211263276,
+   "cmae": 0.14073722256539212
+  },
+  "mesh_p0": {
+   "iou": 0.3984674453695647,
+   "cmae": 0.4726852979250016
+  },
+  "mesh_tta": {
+   "iou": 0.7772431316402677,
+   "cmae": 0.1682859587504197
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_gank/s2kin_geom": {
+  "student": {
+   "iou": 0.8577517206348132,
+   "cmae": 0.13003887684469523
+  },
+  "mesh_p0": {
+   "iou": 0.4255626532714437,
+   "cmae": 0.45440515490387084
+  },
+  "mesh_tta": {
+   "iou": 0.7933580524383963,
+   "cmae": 0.15709372668918614
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_rfgls_seed1/s2kin_geom": {
+  "student": {
+   "iou": 0.8627603897763089,
+   "cmae": 0.12971860271092042
+  },
+  "mesh_p0": {
+   "iou": 0.41924758387728167,
+   "cmae": 0.44979527404343944
+  },
+  "mesh_tta": {
+   "iou": 0.7964730966287291,
+   "cmae": 0.15627596740140337
+  },
+  "mesh_gt": {
+   "iou": 0.9346923968372125,
+   "cmae": 0.0033657478031397826
+  },
+  "n": 1813,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_s2_kin_all",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "pilot_S_k25_realonly_m/sensorB_geom": {
+  "student": {
+   "iou": 0.8468882048454826,
+   "cmae": 0.12743839043703747
+  },
+  "mesh_p0": {
+   "iou": 0.49009516130866854,
+   "cmae": 0.40536020046041854
+  },
+  "mesh_tta": {
+   "iou": 0.9058522696812104,
+   "cmae": 0.09989061840687352
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "pilot_S_k25_realonly_m_seed1/sensorB_geom": {
+  "student": {
+   "iou": 0.8484230753072634,
+   "cmae": 0.12723192037266096
+  },
+  "mesh_p0": {
+   "iou": 0.4928331271717779,
+   "cmae": 0.40419438496006477
+  },
+  "mesh_tta": {
+   "iou": 0.9050851322218324,
+   "cmae": 0.10081840231823805
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_semipm_m_seed2/sensorB_geom": {
+  "student": {
+   "iou": 0.8495820902961027,
+   "cmae": 0.13291982448465692
+  },
+  "mesh_p0": {
+   "iou": 0.2265984749097781,
+   "cmae": 0.5792364153522217
+  },
+  "mesh_tta": {
+   "iou": 0.8967173596336719,
+   "cmae": 0.10628845393507115
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_blender_m/sensorB_geom": {
+  "student": {
+   "iou": 0.8483610735543795,
+   "cmae": 0.13558410180632804
+  },
+  "mesh_p0": {
+   "iou": 0.4627691149418781,
+   "cmae": 0.4224627946039453
+  },
+  "mesh_tta": {
+   "iou": 0.9046498011439458,
+   "cmae": 0.10114464653817061
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_gan40m_seed1/sensorB_geom": {
+  "student": {
+   "iou": 0.8654049512354863,
+   "cmae": 0.11938554258657079
+  },
+  "mesh_p0": {
+   "iou": 0.4563110538524095,
+   "cmae": 0.42258803816864915
+  },
+  "mesh_tta": {
+   "iou": 0.9054942550342303,
+   "cmae": 0.10027098435133289
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_maplnrgls_m_seed2/sensorB_geom": {
+  "student": {
+   "iou": 0.8945459203645729,
+   "cmae": 0.08813734705982368
+  },
+  "mesh_p0": {
+   "iou": 0.4816540804782544,
+   "cmae": 0.4031054634117788
+  },
+  "mesh_tta": {
+   "iou": 0.9078617159961121,
+   "cmae": 0.09774692332418308
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "pilot_S_k25_realonly_m_seed2/sensorB_geom": {
+  "student": {
+   "iou": 0.8517717801165641,
+   "cmae": 0.12529280789312813
+  },
+  "mesh_p0": {
+   "iou": 0.4963000719706229,
+   "cmae": 0.40166992977558436
+  },
+  "mesh_tta": {
+   "iou": 0.9053778852718666,
+   "cmae": 0.10052383769770946
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_mt_w1_m/sensorB_geom": {
+  "student": {
+   "iou": 0.8258132098850377,
+   "cmae": 0.25268783996518923
+  },
+  "mesh_p0": {
+   "iou": 0.4255895568208785,
+   "cmae": 0.47695841618808876
+  },
+  "mesh_tta": {
+   "iou": 0.9066620458195914,
+   "cmae": 0.09867431268810248
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_blender_m_seed1/sensorB_geom": {
+  "student": {
+   "iou": 0.8406130072585656,
+   "cmae": 0.13596686478680434
+  },
+  "mesh_p0": {
+   "iou": 0.45947883749373714,
+   "cmae": 0.4261499660651637
+  },
+  "mesh_tta": {
+   "iou": 0.9043399172719156,
+   "cmae": 0.10122967068426324
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_gan40m_seed2/sensorB_geom": {
+  "student": {
+   "iou": 0.8701592584076825,
+   "cmae": 0.1133744724071495
+  },
+  "mesh_p0": {
+   "iou": 0.46033376882005633,
+   "cmae": 0.41987322552715456
+  },
+  "mesh_tta": {
+   "iou": 0.9049939679014524,
+   "cmae": 0.10071600284168702
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_semipm_m/sensorB_geom": {
+  "student": {
+   "iou": 0.8502296354224486,
+   "cmae": 0.13667850499858678
+  },
+  "mesh_p0": {
+   "iou": 0.20669794707542186,
+   "cmae": 0.5930736778764024
+  },
+  "mesh_tta": {
+   "iou": 0.8680640274350536,
+   "cmae": 0.12200468145292842
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_mt_w1_m_seed1/sensorB_geom": {
+  "student": {
+   "iou": 0.8310759438858738,
+   "cmae": 0.15444766176061578
+  },
+  "mesh_p0": {
+   "iou": 0.4126170417647667,
+   "cmae": 0.45163403216597486
+  },
+  "mesh_tta": {
+   "iou": 0.9061216004007456,
+   "cmae": 0.0991705012498476
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_blender_m_seed2/sensorB_geom": {
+  "student": {
+   "iou": 0.8444464066224732,
+   "cmae": 0.1364816015015356
+  },
+  "mesh_p0": {
+   "iou": 0.47389162989632183,
+   "cmae": 0.4163650697564908
+  },
+  "mesh_tta": {
+   "iou": 0.9055746966781643,
+   "cmae": 0.10002693079648767
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_maplnrgls_m/sensorB_geom": {
+  "student": {
+   "iou": 0.8952714210710123,
+   "cmae": 0.08880303210811107
+  },
+  "mesh_p0": {
+   "iou": 0.47840701693294474,
+   "cmae": 0.40754568414856623
+  },
+  "mesh_tta": {
+   "iou": 0.9090128621261893,
+   "cmae": 0.09709438881330673
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_semipm_m_seed1/sensorB_geom": {
+  "student": {
+   "iou": 0.8500535209492895,
+   "cmae": 0.1306761975032298
+  },
+  "mesh_p0": {
+   "iou": 0.20749854273451246,
+   "cmae": 0.5941917817793935
+  },
+  "mesh_tta": {
+   "iou": 0.8965728692576387,
+   "cmae": 0.10706910060272201
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_mt_w1_m_seed2/sensorB_geom": {
+  "student": {
+   "iou": 0.8346434954594847,
+   "cmae": 0.16443870424543067
+  },
+  "mesh_p0": {
+   "iou": 0.4161236982192509,
+   "cmae": 0.4506961210593723
+  },
+  "mesh_tta": {
+   "iou": 0.9066286288637087,
+   "cmae": 0.09878368158122082
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_gan40m/sensorB_geom": {
+  "student": {
+   "iou": 0.8685913904401988,
+   "cmae": 0.11410781101569707
+  },
+  "mesh_p0": {
+   "iou": 0.4566646570057263,
+   "cmae": 0.42400023675641596
+  },
+  "mesh_tta": {
+   "iou": 0.9053607761855783,
+   "cmae": 0.1001424234802786
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_S_k25_maplnrgls_m_seed1/sensorB_geom": {
+  "student": {
+   "iou": 0.8945580725359692,
+   "cmae": 0.09049388521977017
+  },
+  "mesh_p0": {
+   "iou": 0.48501851830500425,
+   "cmae": 0.40184013041772065
+  },
+  "mesh_tta": {
+   "iou": 0.9079222427106863,
+   "cmae": 0.09776632138902124
+  },
+  "mesh_gt": {
+   "iou": 0.9882241366967214,
+   "cmae": 0.053904717621937145
+  },
+  "n": 1620,
+  "view": 0.012,
+  "crop": 1.0,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_gelslim40_test_mesh",
+  "aligner": "outputs/aligner_S_k25_m/aligner.pt"
+ },
+ "rss2_kin_k25_realonly/testA_geom": {
+  "student": {
+   "iou": 0.9085549285628078,
+   "cmae": 0.08460594526478468
+  },
+  "mesh_p0": {
+   "iou": 0.5588899905283332,
+   "cmae": 0.36487962417052966
+  },
+  "mesh_tta": {
+   "iou": 0.8962145893263015,
+   "cmae": 0.08280581088065486
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_realonly_seed1/testA_geom": {
+  "student": {
+   "iou": 0.9090543089238043,
+   "cmae": 0.08422925575303923
+  },
+  "mesh_p0": {
+   "iou": 0.5649183785872806,
+   "cmae": 0.36546671408122056
+  },
+  "mesh_tta": {
+   "iou": 0.894360909395911,
+   "cmae": 0.08416376757090883
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_realonly_seed2/testA_geom": {
+  "student": {
+   "iou": 0.9093960456046773,
+   "cmae": 0.08374669044488448
+  },
+  "mesh_p0": {
+   "iou": 0.5527829443918834,
+   "cmae": 0.3699590916359433
+  },
+  "mesh_tta": {
+   "iou": 0.8932234884273633,
+   "cmae": 0.08593319470351161
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_st/testA_geom": {
+  "student": {
+   "iou": 0.76596650712481,
+   "cmae": 0.095378638527302
+  },
+  "mesh_p0": {
+   "iou": 0.45318461261070636,
+   "cmae": 0.42777307842909373
+  },
+  "mesh_tta": {
+   "iou": 0.8813810902687798,
+   "cmae": 0.09213317310077214
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_st_seed1/testA_geom": {
+  "student": {
+   "iou": 0.7656430596624887,
+   "cmae": 0.0970686299849031
+  },
+  "mesh_p0": {
+   "iou": 0.46200086902110005,
+   "cmae": 0.4205902057316054
+  },
+  "mesh_tta": {
+   "iou": 0.8794308834473265,
+   "cmae": 0.09538128045627821
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_st_seed2/testA_geom": {
+  "student": {
+   "iou": 0.7679173308922587,
+   "cmae": 0.09612694211853408
+  },
+  "mesh_p0": {
+   "iou": 0.4472969500543144,
+   "cmae": 0.4297018291845057
+  },
+  "mesh_tta": {
+   "iou": 0.8837190628373456,
+   "cmae": 0.09089733875513357
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_mt_w1/testA_geom": {
+  "student": {
+   "iou": 0.9099323039284597,
+   "cmae": 0.08914841911614402
+  },
+  "mesh_p0": {
+   "iou": 0.5680957490032921,
+   "cmae": 0.358133054399018
+  },
+  "mesh_tta": {
+   "iou": 0.8912991302101906,
+   "cmae": 0.0866772358860405
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_mt_w1_seed1/testA_geom": {
+  "student": {
+   "iou": 0.9120213501754832,
+   "cmae": 0.08587415448978798
+  },
+  "mesh_p0": {
+   "iou": 0.5693122930912943,
+   "cmae": 0.35367826375308276
+  },
+  "mesh_tta": {
+   "iou": 0.8933323200995278,
+   "cmae": 0.08531514465909038
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_mt_w1_seed2/testA_geom": {
+  "student": {
+   "iou": 0.9155535647453522,
+   "cmae": 0.08997109535256934
+  },
+  "mesh_p0": {
+   "iou": 0.5691387550945797,
+   "cmae": 0.35493885053675156
+  },
+  "mesh_tta": {
+   "iou": 0.8933464021450139,
+   "cmae": 0.08470285153261502
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_blender/testA_geom": {
+  "student": {
+   "iou": 0.9085804308999282,
+   "cmae": 0.08129498669590642
+  },
+  "mesh_p0": {
+   "iou": 0.5663131916169666,
+   "cmae": 0.3601893722725673
+  },
+  "mesh_tta": {
+   "iou": 0.8980075743945145,
+   "cmae": 0.08270709950247797
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_blender_seed1/testA_geom": {
+  "student": {
+   "iou": 0.9125998596646825,
+   "cmae": 0.08263591845590078
+  },
+  "mesh_p0": {
+   "iou": 0.5621406926945002,
+   "cmae": 0.3701835313419672
+  },
+  "mesh_tta": {
+   "iou": 0.8975801911543649,
+   "cmae": 0.08320560042493673
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_blender_seed2/testA_geom": {
+  "student": {
+   "iou": 0.9101559463590434,
+   "cmae": 0.08319002760898087
+  },
+  "mesh_p0": {
+   "iou": 0.5777717647316089,
+   "cmae": 0.35387028916982527
+  },
+  "mesh_tta": {
+   "iou": 0.89873119760464,
+   "cmae": 0.0819185195900328
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_gank/testA_geom": {
+  "student": {
+   "iou": 0.9189755211488896,
+   "cmae": 0.06433421022069474
+  },
+  "mesh_p0": {
+   "iou": 0.5597922534007498,
+   "cmae": 0.3637430771586877
+  },
+  "mesh_tta": {
+   "iou": 0.9016315980822885,
+   "cmae": 0.07910244898051028
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_gank_seed1/testA_geom": {
+  "student": {
+   "iou": 0.9205751442450985,
+   "cmae": 0.06495483220992528
+  },
+  "mesh_p0": {
+   "iou": 0.5657969004415682,
+   "cmae": 0.35972318428835387
+  },
+  "mesh_tta": {
+   "iou": 0.9020873513574982,
+   "cmae": 0.07860006848926367
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_gank_seed2/testA_geom": {
+  "student": {
+   "iou": 0.9187929565249419,
+   "cmae": 0.06473017955113561
+  },
+  "mesh_p0": {
+   "iou": 0.5561303341220052,
+   "cmae": 0.36807377866687724
+  },
+  "mesh_tta": {
+   "iou": 0.9008241553418964,
+   "cmae": 0.0795163515174652
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_rfgls/testA_geom": {
+  "student": {
+   "iou": 0.9235159566400409,
+   "cmae": 0.07096484870591958
+  },
+  "mesh_p0": {
+   "iou": 0.643679434192114,
+   "cmae": 0.3020295354277444
+  },
+  "mesh_tta": {
+   "iou": 0.9024497269048855,
+   "cmae": 0.07870009586218399
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_rfgls_seed1/testA_geom": {
+  "student": {
+   "iou": 0.9222578081760981,
+   "cmae": 0.07321324344275439
+  },
+  "mesh_p0": {
+   "iou": 0.6462108109357749,
+   "cmae": 0.3008577379311192
+  },
+  "mesh_tta": {
+   "iou": 0.902441201477048,
+   "cmae": 0.07878887333234967
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ },
+ "rss2_kin_k25_rfgls_seed2/testA_geom": {
+  "student": {
+   "iou": 0.9241204880804889,
+   "cmae": 0.0736634704844315
+  },
+  "mesh_p0": {
+   "iou": 0.65328402040387,
+   "cmae": 0.3001799772344104
+  },
+  "mesh_tta": {
+   "iou": 0.9024816270237476,
+   "cmae": 0.07833579947230158
+  },
+  "mesh_gt": {
+   "iou": 0.9445939111167739,
+   "cmae": 3.359403775887928e-08
+  },
+  "n": 530,
+  "view": 0.017502,
+  "crop": 0.816,
+  "iters": 6,
+  "root": "/media/hdd/ihsuan/gs_blender/real_filtered_kin_testA",
+  "aligner": "outputs/rss2_aligner_kin_k25/aligner.pt"
+ }
+}
