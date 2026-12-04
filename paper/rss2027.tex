@@ -170,7 +170,7 @@ Because $\Teacher$, $\Aligner$, and $R_K$ operate in local tactile image space r
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Training and test contacts by deployment.}
+\caption{\textbf{Train and test contacts by deployment.}
 The default budget is $K{=}25$ calibrated contacts per object.
 In the held-out-object experiment, the aligner trains on nine of the 12 Sensor~A objects and labels the other three.}
 \label{tab:data}
@@ -260,14 +260,15 @@ ICP               & 0.761 & 0.203 & 2.76 & 0.595 & 0.144 & 3.94 \\
 Grid search       & \ATthird{0.811} & 0.185 & \ATthird{1.96} & 0.841 & 0.132 & 3.55 \\
 Gradient descent  & \ATsecond{0.856} & \ATthird{0.127} & \ATsecond{1.43} & 0.900 & 0.117 & \ATthird{3.47} \\
 AlignTac aligner  & \ATfirst{0.897} & \ATfirst{0.097} & \ATfirst{0.95} & \ATsecond{0.913} & \ATthird{0.085} & \ATfirst{3.12} \\
-\enspace + gate (top 50\%)$^\dagger$ & 0.922 & 0.083 & 0.42 & \ATfirst{0.919} & \ATfirst{0.077} & \ATsecond{3.18} \\
+\enspace + gate (top 50\%) & 0.922 & 0.083 & 0.42 & \ATfirst{0.919} & \ATfirst{0.077} & \ATsecond{3.18} \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \parbox{\columnwidth}{\footnotesize\raggedright
-cMAE in mm, rotation in degrees. Highlights (\ATrankkey) compare full-pool registrations on the left and students outside the oracle controls on the right.
-$^\dagger$The gate row reports label quality on the retained half of each object's contacts. This half supervises dense targets. All aligned contacts supervise pose.}
+}
 \end{table}
+% cMAE in mm, rotation in degrees. Highlights (\ATrankkey) compare full-pool registrations on the left and students outside the oracle controls on the right.
+%$^\dagger$The gate row reports label quality on the retained half of each object's contacts. This half supervises dense targets. All aligned contacts supervise pose.
 
 
 % ---------------------------------------------------------------------------
@@ -325,7 +326,7 @@ As shown in Fig.~\ref{fig:conv}(a), mean S1 rotation error falls from $5.7^\circ
 \setlength{\tabcolsep}{2.2pt}
 \renewcommand{\arraystretch}{1.04}
 \caption{\textbf{Adaptation after sensor remounting.}
-All models are tested on the same 464 held-out Sensor~A S2 contacts. Adaptation adds 909 unlabeled S2 contacts to S1 training. Rotation error is the pre-TTA median. Pose success requires rotation error $<2^\circ$. Highlights rank training settings within each column (\ATrankkey).}
+All models are tested on the same 464 held-out Sensor~A S2 contacts. Adaptation adds 909 unlabeled S2 contacts to S1 training. Rotation error is the pre-TTA median. Pose success requires rotation error $<2^\circ$. Rank per column: (\ATrankkey).}
 \label{tab:recal}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrr@{}}
 \toprule
@@ -341,7 +342,7 @@ AlignTac (S1)          & \ATfirst{0.892} & \ATsecond{0.114} & \ATsecond{4.58} & 
 \end{tabular*}
 \end{table}
 
-\subsection{H3: Recalibration-Free {Adaptation, Efficiency, and Cross-Object Scaling}}
+\subsection{H3:{Adaptation, Efficiency, and Cross-Object Scaling}}
 \textbf{AlignTac preserves label overlap under large offsets.} In Fig.~\ref{fig:offset}a, stale kinematic labels degrade rapidly under imposed offsets, dropping student IoU below labeled-only at 0.5\,mm. Started from the same offset states, the aligner recovers the zero-offset label IoU up to 5\,mm (beyond its $\pm1.5$\,mm training range), and its students are unchanged up to 5\,mm.
 
 \begin{figure}[t]
