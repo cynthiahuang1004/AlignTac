@@ -175,7 +175,7 @@ Adaptation test subset & -- & 464 & -- & -- \\
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3.4pt}
-\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. AlignTac + TTA: student depth/normals, TTA-refined pose (all models: Fig.~\ref{fig:tta}). Green (bold), yellow, gray: top three.}\vspace{2mm}
+\caption{\textbf{Comparison with baselines} (three-seed mean). Sensor~A models train on S1; S2 tests all 1,813 remounted contacts without adaptation. cMAE and Trans.\ in mm, mean Rot.\ in $^\circ$. AlignTac with TTA: student depth/normals, TTA-refined pose (all models: Fig.~\ref{fig:tta}). Green (bold), yellow, gray: top three.}\vspace{2mm}
 \label{tab:main}
 \begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
@@ -189,19 +189,19 @@ Mean teacher & \third{0.913} & 0.088 & 5.74 & 1.16 & \third{0.855} & \third{0.13
 Blender (PBR) & 0.910 & \third{0.082} & \third{4.63} & 1.23 & 0.851 & 0.142 & 11.21 & \second{1.92} & 0.844 & 0.136 & 8.76 & 1.23 \\
 Learned renderer & \second{0.919} & \best{0.065} & 4.91 & 1.24 & \second{0.858} & \second{0.129} & \third{10.87} & 2.38 & \second{0.868} & \second{0.116} & 9.07 & 1.25 \\
 \midrule
-AlignTac & \best{0.923} & \second{0.073} & \second{3.52} & \second{0.98} & \best{0.863} & \best{0.127} & \second{10.50} & 2.14 & \best{0.895} & \best{0.089} & \second{8.18} & \third{1.18} \\
-AlignTac + TTA (ours) & \best{0.923} & \second{0.073} & \best{0.87} & \best{0.37} & \best{0.863} & \best{0.127} & \best{4.95} & \best{1.13} & \best{0.895} & \best{0.089} & \best{1.80} & \best{0.33} \\
+AlignTac (w/o TTA, ours)& \best{0.923} & \second{0.073} & \second{3.52} & \second{0.98} & \best{0.863} & \best{0.127} & \second{10.50} & 2.14 & \best{0.895} & \best{0.089} & \second{8.18} & \third{1.18} \\
+AlignTac (with TTA, ours) & \best{0.923} & \second{0.073} & \best{0.87} & \best{0.37} & \best{0.863} & \best{0.127} & \best{4.95} & \best{1.13} & \best{0.895} & \best{0.089} & \best{1.80} & \best{0.33} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \begin{table}[t]
 \centering\tabfont
-\caption{\textbf{Pseudo-label quality and trained predictor accuracy} (Sensor~A, S1). Left: pool labels vs.\ ground truth (GT); right: students trained on calibrated plus pool labels (no synthetic renders, no TTA). The gate row evaluates the kept half; reference rows are one seed.}\vspace{2mm}
+\caption{\textbf{Pseudo-label quality and trained predictor accuracy} (Sensor~A, S1). Left: pseudo-labels of the unlabeled pool vs.\ ground truth (GT); right: students trained on calibrated plus pseudo-labels (no synthetic renders, no TTA). The gate row evaluates the kept half; reference rows are one seed.}\vspace{2mm}
 \label{tab:labels}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-\multirow{2}{*}[-6pt]{\shortstack[l]{Label source of\\the unlabeled pool}} & \multicolumn{3}{c}{\textbf{Pool labels vs.\ GT}} & \multicolumn{3}{c}{\textbf{Trained predictor}} \\
+\multirow{2}{*}[-6pt]{\shortstack[l]{Label source of\\the unlabeled pool}} & \multicolumn{3}{c}{\textbf{Pseudo-labels vs.\ GT}} & \multicolumn{3}{c}{\textbf{Trained predictor}} \\
 \cmidrule(lr){2-4}\cmidrule(l){5-7}
  & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ & IoU$\uparrow$ & cMAE$\downarrow$ & Rot.$\downarrow$ \\
 \midrule
